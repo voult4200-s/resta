@@ -649,11 +649,6 @@ function renderAuth(tab='login'){
   </div>`;
 }
 function loginForm(){return`
-  <div class="info-box">
-    <strong>Demo Logins</strong><br>
-    Admin: <code>admin / admin</code> &nbsp;·&nbsp; Manager: <code>manager / manager</code><br>
-    Staff: <code>staff / staff</code> &nbsp;·&nbsp; Kitchen: <code>kitchen / kitchen</code>
-  </div>
   <div class="form-group"><label class="form-label">Username / Email</label><input class="form-input" id="l-email" placeholder="Enter username or email"></div>
   <div class="form-group"><label class="form-label">Password</label><input class="form-input" type="password" id="l-pass" placeholder="Password"></div>
   <button class="btn btn-primary btn-full" style="margin-top:8px" onclick="doLogin()">Sign In →</button>
