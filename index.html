@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RestOS — Restaurant Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080c10;--surface:#0f1419;--surface2:#181e26;--surface3:#202833;
+  --border:#1e2a38;--border2:#2a3a4e;
+  --accent:#f0a500;--accent2:#e8734a;--accent-dim:rgba(240,165,0,0.12);
+  --text:#e8eff8;--text-muted:#607080;--text-dim:#3a4a5c;
+  --success:#3dba72;--success-dim:rgba(61,186,114,0.12);
+  --error:#e8503a;--error-dim:rgba(232,80,58,0.12);
+  --warn:#f0a500;--warn-dim:rgba(240,165,0,0.12);
+  --info:#4a9eff;--info-dim:rgba(74,158,255,0.12);
+  --kitchen:#b04aff;--kitchen-dim:rgba(176,74,255,0.12);
+  --radius:10px;--radius-sm:6px;
+  --shadow:0 4px 24px rgba(0,0,0,0.4);
+  --font-head:'Playfair Display',serif;
+  --font-body:'Outfit',sans-serif;
+  --font-mono:'IBM Plex Mono',monospace;
+  --sidebar-w:248px;
+  --T:all 0.2s cubic-bezier(0.4,0,0.2,1);
+}
+[data-theme="light"] {
+  --bg:#f8f9fa;--surface:#ffffff;--surface2:#f1f3f4;--surface3:#e8eaed;
+  --border:#dadce0;--border2:#bdc1c6;
+  --accent:#f0a500;--accent2:#e8734a;--accent-dim:rgba(240,165,0,0.15);
+  --text:#202124;--text-muted:#5f6368;--text-dim:#80868b;
+  --success:#34a853;--success-dim:rgba(52,168,83,0.15);
+  --error:#ea4335;--error-dim:rgba(234,67,53,0.15);
+  --warn:#fbbc04;--warn-dim:rgba(251,188,4,0.15);
+  --info:#4285f4;--info-dim:rgba(66,133,244,0.15);
+  --kitchen:#a142f4;--kitchen-dim:rgba(161,66,244,0.15);
+  --shadow:0 4px 24px rgba(0,0,0,0.1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+html{scroll-behavior:smooth}
+::selection{background:var(--accent-dim);color:var(--accent)}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--surface)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+input,select,textarea,button{font-family:inherit;outline:none;border:none}
+/* ── LAYOUT ── */
+.app-layout{display:flex;min-height:100vh;width:100vw;overflow:hidden}
+.sidebar{width:var(--sidebar-w);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;overflow-y:auto}
+.sidebar-logo{padding:22px 20px 18px;border-bottom:1px solid var(--border)}
+.sidebar-logo{padding:22px 20px 18px;border-bottom:1px solid var(--border)}
+.logo-mark{display:flex;align-items:center;gap:10px}
+.logo-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.logo-text{font-family:var(--font-head);font-size:21px;letter-spacing:-0.5px}
+.logo-sub{font-size:10px;color:var(--text-muted);font-family:var(--font-mono);letter-spacing:1px;text-transform:uppercase}
+.sidebar-nav{flex:1;padding:14px 10px;overflow-y:auto}
+.nav-sec-label{font-size:9px;color:var(--text-dim);letter-spacing:2px;text-transform:uppercase;font-family:var(--font-mono);padding:0 10px;margin:16px 0 6px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--radius-sm);cursor:pointer;transition:var(--T);color:var(--text-muted);font-size:13px;font-weight:500;margin-bottom:2px;position:relative}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--accent-dim);color:var(--accent)}
+.nav-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:18px;background:var(--accent);border-radius:0 3px 3px 0}
+.nav-icon{font-size:16px;width:20px;text-align:center}
+.sidebar-footer{padding:14px;border-top:1px solid var(--border)}
+.user-card{display:flex;align-items:center;gap:10px;padding:10px;border-radius:var(--radius-sm);background:var(--surface2)}
+.user-avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0}
+.user-info{flex:1;min-width:0}
+.user-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-role{font-size:10px;color:var(--text-muted);font-family:var(--font-mono)}
+.logout-btn{width:28px;height:28px;border-radius:6px;background:var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;transition:var(--T);flex-shrink:0;color:var(--text-muted)}
+.logout-btn:hover{background:var(--error-dim);color:var(--error)}
+.main-content{flex:1;margin-left:var(--sidebar-w);min-height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:58px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 26px;position:sticky;top:0;z-index:50}
+.page-title{font-family:var(--font-head);font-size:21px;letter-spacing:-0.5px}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.topbar-badge{background:var(--accent-dim);color:var(--accent);padding:4px 12px;border-radius:20px;font-size:11px;font-family:var(--font-mono)}
+.page-content{padding:26px;flex:1;overflow-y:auto}
+.page-content.full{padding:0}
+/* ── AUTH ── */
+.auth-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);position:relative;overflow:hidden}
+.auth-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 80% at 10% 20%,rgba(240,165,0,0.07) 0%,transparent 60%),radial-gradient(ellipse 60% 60% at 90% 80%,rgba(232,115,74,0.07) 0%,transparent 60%)}
+.auth-grid{position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:56px 56px;opacity:0.35}
+.auth-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:40px;width:460px;max-width:95vw;position:relative;box-shadow:var(--shadow),0 0 60px rgba(240,165,0,0.04)}
+.auth-card::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:55%;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent)}
+.auth-tabs{display:flex;background:var(--surface2);border-radius:var(--radius-sm);padding:4px;margin-bottom:26px}
+.auth-tab{flex:1;padding:8px;text-align:center;border-radius:6px;cursor:pointer;font-size:13px;font-weight:500;color:var(--text-muted);transition:var(--T)}
+.auth-tab.active{background:var(--surface);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,0.3)}
+/* ── FORMS ── */
+.form-group{margin-bottom:15px}
+.form-label{display:block;font-size:11px;font-weight:600;color:var(--text-muted);margin-bottom:5px;letter-spacing:0.5px;text-transform:uppercase}
+.form-input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;color:var(--text);font-size:13px;transition:var(--T)}
+.form-input:focus{border-color:var(--accent);background:var(--surface3);box-shadow:0 0 0 3px var(--accent-dim)}
+.form-input::placeholder{color:var(--text-dim)}
+.form-select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 36px 10px 14px;color:var(--text);font-size:13px;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23607080' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;transition:var(--T)}
+.form-select:focus{border-color:var(--accent);outline:none}
+.form-select option{background:var(--surface2)}
+.form-textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;color:var(--text);font-size:13px;resize:vertical;min-height:76px;transition:var(--T)}
+.form-textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 18px;border-radius:var(--radius-sm);cursor:pointer;font-size:12px;font-weight:600;transition:var(--T);border:1px solid transparent;white-space:nowrap}
+.btn-primary{background:var(--accent);color:#000;border-color:var(--accent)}
+.btn-primary:hover{background:#ffba20;transform:translateY(-1px);box-shadow:0 4px 12px rgba(240,165,0,0.3)}
+.btn-secondary{background:var(--surface2);color:var(--text);border-color:var(--border)}
+.btn-secondary:hover{background:var(--surface3);border-color:var(--border2)}
+.btn-success{background:var(--success-dim);color:var(--success);border-color:rgba(61,186,114,0.4)}
+.btn-success:hover{background:var(--success);color:#000}
+.btn-error{background:var(--error-dim);color:var(--error);border-color:rgba(232,80,58,0.4)}
+.btn-error:hover{background:var(--error);color:#fff}
+.btn-kitchen{background:var(--kitchen-dim);color:var(--kitchen);border-color:rgba(176,74,255,0.4)}
+.btn-kitchen:hover{background:var(--kitchen);color:#fff}
+.btn-info{background:var(--info-dim);color:var(--info);border-color:rgba(74,158,255,0.4)}
+.btn-info:hover{background:var(--info);color:#fff}
+.btn-ghost{background:transparent;color:var(--text-muted);border-color:var(--border)}
+.btn-ghost:hover{color:var(--text);border-color:var(--border2)}
+.btn-sm{padding:5px 12px;font-size:11px}
+.btn-full{width:100%}
+.btn-icon{width:30px;height:30px;padding:0;border-radius:6px}
+.btn:disabled{opacity:0.45;cursor:not-allowed;transform:none!important}
+/* ── CARDS ── */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:26px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;position:relative;overflow:hidden;transition:var(--T)}
+.stat-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.stat-card::after{content:'';position:absolute;top:0;right:0;width:70px;height:70px;border-radius:0 var(--radius) 0 70px;opacity:0.1}
+.stat-card.amber::after{background:var(--accent)}
+.stat-card.coral::after{background:var(--accent2)}
+.stat-card.green::after{background:var(--success)}
+.stat-card.blue::after{background:var(--info)}
+.stat-card.purple::after{background:var(--kitchen)}
+.stat-icon{font-size:22px;margin-bottom:10px}
+.stat-value{font-family:var(--font-mono);font-size:26px;font-weight:500;letter-spacing:-1px;margin-bottom:3px}
+.stat-label{font-size:11px;color:var(--text-muted);font-weight:500}
+.stat-change{font-size:10px;font-family:var(--font-mono);margin-top:5px;color:var(--text-dim)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.card-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
+.card-body{padding:18px}
+/* ── TABLES ── */
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:var(--radius);border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;min-width:600px}
+th{text-align:left;padding:9px 13px;font-size:10px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--border);font-family:var(--font-mono);white-space:nowrap}
+td{padding:11px 13px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,0.015)}
+.td-mono{font-family:var(--font-mono);font-size:12px}
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;font-family:var(--font-mono);letter-spacing:0.3px}
+.badge-pending{background:var(--warn-dim);color:var(--warn)}
+.badge-sent_to_kitchen,.badge-kitchen{background:var(--kitchen-dim);color:var(--kitchen)}
+.badge-preparing{background:var(--info-dim);color:var(--info)}
+.badge-ready{background:rgba(61,186,114,0.2);color:#6effa8}
+.badge-completed,.badge-approved,.badge-available,.badge-paid,.badge-active{background:var(--success-dim);color:var(--success)}
+.badge-cancelled,.badge-rejected,.badge-occupied,.badge-unpaid{background:var(--error-dim);color:var(--error)}
+.badge-bill_ready{background:rgba(240,165,0,0.2);color:#ffd060}
+.badge-admin{background:rgba(232,115,74,0.15);color:var(--accent2)}
+.badge-manager,.badge-shop_manager{background:var(--accent-dim);color:var(--accent)}
+.badge-staff{background:var(--info-dim);color:var(--info)}
+.badge-kitchen_staff{background:var(--kitchen-dim);color:var(--kitchen)}
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.72);backdrop-filter:blur(4px);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;animation:fadeIn 0.15s ease}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:12px;width:520px;max-width:100%;max-height:92vh;overflow-y:auto;box-shadow:var(--shadow);animation:slideUp 0.2s cubic-bezier(0.4,0,0.2,1)}
+.modal-lg{width:720px}.modal-xl{width:940px}
+.modal-header{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:15px;font-weight:600}
+.modal-close{width:28px;height:28px;border-radius:6px;background:var(--surface2);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;transition:var(--T);color:var(--text-muted)}
+.modal-close:hover{background:var(--error-dim);color:var(--error)}
+.modal-body{padding:22px}
+.modal-footer{padding:14px 22px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:flex-end;gap:10px}
+/* ── GRID ── */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.flex{display:flex;align-items:center}
+.flex-between{display:flex;align-items:center;justify-content:space-between}
+.flex-gap{display:flex;align-items:center;gap:8px}
+.flex-wrap{display:flex;flex-wrap:wrap;gap:8px}
+.mb-16{margin-bottom:16px}
+.mb-24{margin-bottom:24px}
+.mt-16{margin-top:16px}
+.mt-24{margin-top:24px}
+/* ── FILTERS ── */
+.filter-bar{display:flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.search-box{position:relative;flex:1;min-width:180px}
+.search-box input{padding-left:34px;height:36px}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:13px;pointer-events:none}
+.filter-select{height:36px;min-width:140px}
+/* ── POS ── */
+.pos-layout{display:grid;grid-template-columns:1fr 370px;height:calc(100vh - 58px);overflow:hidden}
+.pos-menu-panel{overflow-y:auto;padding:18px;background:var(--bg)}
+.pos-order-panel{background:var(--surface);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.menu-cats{display:flex;gap:7px;margin-bottom:18px;flex-wrap:wrap}
+.cat-btn{padding:6px 14px;border-radius:20px;background:var(--surface2);border:1px solid var(--border);cursor:pointer;font-size:11px;font-weight:600;color:var(--text-muted);transition:var(--T)}
+.cat-btn.active,.cat-btn:hover{background:var(--accent);color:#000;border-color:var(--accent)}
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
+.menu-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:15px;cursor:pointer;transition:var(--T);position:relative}
+.menu-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 4px 16px rgba(240,165,0,0.1)}
+.menu-card.unavailable{opacity:0.35;pointer-events:none}
+.mc-cat{font-size:9px;color:var(--text-muted);font-family:var(--font-mono);margin-bottom:4px;text-transform:uppercase;letter-spacing:1px}
+.mc-name{font-size:13px;font-weight:600;margin-bottom:5px}
+.mc-price{font-family:var(--font-mono);font-size:15px;color:var(--accent)}
+.mc-add{position:absolute;top:10px;right:10px;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#000;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;opacity:0;transition:var(--T)}
+.menu-card:hover .mc-add{opacity:1}
+.order-hdr{padding:14px 18px;border-bottom:1px solid var(--border)}
+.order-items-scroll{flex:1;overflow-y:auto;padding:14px}
+.oi-row{display:flex;align-items:center;gap:8px;padding:9px;background:var(--surface2);border-radius:var(--radius-sm);margin-bottom:7px}
+.oi-name{flex:1;font-size:13px;font-weight:500}
+.oi-unit{font-size:11px;color:var(--text-muted);font-family:var(--font-mono)}
+.oi-price{font-family:var(--font-mono);font-size:12px;color:var(--text-muted);min-width:55px;text-align:right}
+.qty-ctrl{display:flex;align-items:center;gap:5px}
+.qty-btn{width:22px;height:22px;border-radius:50%;background:var(--surface3);border:1px solid var(--border2);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;color:var(--text);transition:var(--T)}
+.qty-btn:hover{background:var(--accent-dim);border-color:var(--accent);color:var(--accent)}
+.qty-val{font-family:var(--font-mono);font-size:13px;font-weight:700;min-width:16px;text-align:center}
+.order-summary-box{padding:14px 18px;border-top:1px solid var(--border)}
+.sum-row{display:flex;justify-content:space-between;font-size:12px;margin-bottom:7px;color:var(--text-muted)}
+.sum-row.total{font-size:15px;font-weight:700;font-family:var(--font-mono);border-top:1px solid var(--border);padding-top:9px;margin-top:3px;color:var(--text)}
+.order-actions-box{padding:0 18px 18px;display:flex;flex-direction:column;gap:7px}
+/* ── KITCHEN ── */
+.kitchen-layout{padding:20px;overflow-y:auto;height:calc(100vh - 58px)}
+.kitchen-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px}
+.kitchen-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start}
+.kitchen-col-head{padding:12px 16px;border-radius:var(--radius-sm) var(--radius-sm) 0 0;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;font-family:var(--font-mono);display:flex;align-items:center;justify-content:space-between}
+.kitchen-col-head.sent{background:rgba(176,74,255,0.15);color:var(--kitchen);border:1px solid rgba(176,74,255,0.25);border-bottom:none}
+.kitchen-col-head.prep{background:var(--info-dim);color:var(--info);border:1px solid rgba(74,158,255,0.25);border-bottom:none}
+.kitchen-col-head.rdy{background:rgba(61,186,114,0.15);color:#6effa8;border:1px solid rgba(61,186,114,0.25);border-bottom:none}
+.kitchen-col-body{display:flex;flex-direction:column;gap:12px;border:1px solid var(--border);border-top:none;border-radius:0 0 var(--radius-sm) var(--radius-sm);padding:12px;min-height:200px}
+.kitchen-ticket{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:var(--T)}
+.kitchen-ticket:hover{border-color:var(--border2)}
+.kt-head{padding:10px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.kt-order-id{font-family:var(--font-mono);font-size:13px;font-weight:700}
+.kt-table{font-size:11px;color:var(--text-muted)}
+.kt-timer{font-family:var(--font-mono);font-size:11px;color:var(--warn)}
+.kt-items{padding:10px 14px;font-size:12px;color:var(--text-muted)}
+.kt-item-row{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--border)}
+.kt-item-row:last-child{border:none}
+.kt-item-name{font-weight:600;color:var(--text)}
+.kt-actions{padding:10px 14px;border-top:1px solid var(--border);display:flex;gap:7px}
+.empty-col{text-align:center;padding:30px 10px;color:var(--text-dim);font-size:12px;font-family:var(--font-mono)}
+/* ── WORKFLOW PIPELINE ── */
+.pipeline{display:flex;align-items:center;gap:0;margin-bottom:22px;overflow-x:auto;padding-bottom:4px}
+.pipe-step{display:flex;align-items:center;gap:0}
+.pipe-node{padding:8px 16px;border-radius:var(--radius-sm);font-size:11px;font-weight:700;font-family:var(--font-mono);letter-spacing:0.5px;white-space:nowrap;border:1px solid transparent}
+.pipe-node.done{background:var(--success-dim);color:var(--success);border-color:rgba(61,186,114,0.3)}
+.pipe-node.active{background:var(--accent-dim);color:var(--accent);border-color:rgba(240,165,0,0.4)}
+.pipe-node.idle{background:var(--surface2);color:var(--text-dim);border-color:var(--border)}
+.pipe-arrow{color:var(--text-dim);font-size:16px;padding:0 4px}
+/* ── ANALYTICS ── */
+.chart-container{position:relative;height:220px;margin-top:8px}
+/* ── BILL ── */
+.bill-receipt{background:var(--surface2);border-radius:var(--radius);padding:22px;max-width:380px;margin:0 auto}
+.bill-receipt-title{font-family:var(--font-head);font-size:22px;text-align:center;margin-bottom:4px}
+.bill-meta{font-size:11px;color:var(--text-muted);text-align:center;font-family:var(--font-mono);margin-bottom:16px;padding-bottom:14px;border-bottom:1px dashed var(--border2)}
+.bill-item-row{display:flex;justify-content:space-between;padding:6px 0;font-size:13px;border-bottom:1px solid var(--border)}
+.bill-item-row:last-child{border:none}
+.bill-total-section{margin-top:12px;padding-top:10px;border-top:1px dashed var(--border2)}
+.bill-row{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;color:var(--text-muted)}
+.bill-row.grand{font-size:16px;font-weight:700;font-family:var(--font-mono);color:var(--text);border-top:1px solid var(--border2);padding-top:9px;margin-top:4px}
+.bill-row .mono{font-family:var(--font-mono)}
+/* ── TABLES GRID ── */
+.tables-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.t-card{border-radius:var(--radius);padding:18px 14px;text-align:center;cursor:pointer;transition:var(--T);border:2px solid}
+.t-card.available{background:var(--success-dim);border-color:rgba(61,186,114,0.3)}
+.t-card.occupied{background:var(--error-dim);border-color:rgba(232,80,58,0.3)}
+.t-card:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,0.3)}
+.t-no{font-family:var(--font-mono);font-size:26px;font-weight:700;margin-bottom:3px}
+.t-seats{font-size:11px;color:var(--text-muted);margin-bottom:7px}
+.t-dot{width:8px;height:8px;border-radius:50%;margin:0 auto}
+.t-card.available .t-dot{background:var(--success)}
+.t-card.occupied .t-dot{background:var(--error)}
+/* ── MISC ── */
+.empty-state{text-align:center;padding:50px 20px}
+.empty-icon{font-size:40px;margin-bottom:12px;opacity:0.25}
+.empty-title{font-size:14px;font-weight:600;margin-bottom:5px;color:var(--text)}
+.empty-text{font-size:12px;color:var(--text-muted);max-width:260px;margin:0 auto}
+.divider{height:1px;background:var(--border);margin:16px 0}
+.info-box{background:var(--info-dim);border:1px solid rgba(74,158,255,0.2);border-radius:var(--radius-sm);padding:12px 14px;font-size:12px;color:var(--info);margin-bottom:16px}
+.warn-box{background:var(--warn-dim);border:1px solid rgba(240,165,0,0.2);border-radius:var(--radius-sm);padding:12px 14px;font-size:12px;color:var(--warn);margin-bottom:16px}
+.success-box{background:var(--success-dim);border:1px solid rgba(61,186,114,0.2);border-radius:var(--radius-sm);padding:12px 14px;font-size:12px;color:var(--success);margin-bottom:16px}
+.kitchen-box{background:var(--kitchen-dim);border:1px solid rgba(176,74,255,0.2);border-radius:var(--radius-sm);padding:12px 14px;font-size:12px;color:var(--kitchen);margin-bottom:16px}
+.pending-count{background:var(--error);color:#fff;width:17px;height:17px;border-radius:50%;font-size:9px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-mono)}
+.refresh-dot{width:6px;height:6px;border-radius:50%;background:var(--success);display:inline-block;margin-right:5px;animation:pulse 2s infinite}
+.toggle{position:relative;display:inline-block;width:34px;height:19px}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;cursor:pointer;inset:0;background:var(--border2);border-radius:20px;transition:0.3s}
+.toggle-slider::before{content:'';position:absolute;width:13px;height:13px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:0.3s}
+.toggle input:checked+.toggle-slider{background:var(--success)}
+.toggle input:checked+.toggle-slider::before{transform:translateX(15px)}
+/* ── ANIMATIONS ── */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideInRight{from{opacity:0;transform:translateX(100%)}to{opacity:1;transform:translateX(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+.fade-in{animation:fadeIn 0.3s ease}
+.blink{animation:blink 1.5s infinite}
+/* ── PERIOD BTNS ── */
+.period-btns{display:flex;gap:5px}
+.period-btn{padding:4px 12px;border-radius:20px;background:var(--surface2);border:1px solid var(--border);cursor:pointer;font-size:10px;font-family:var(--font-mono);color:var(--text-muted);transition:var(--T)}
+.period-btn.active{background:var(--accent);color:#000;border-color:var(--accent)}
+.mobile-menu-btn{display:none;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text);margin-right:10px}
+@media (max-width:768px){
+  .sidebar{transform:translateX(-100%);transition:transform 0.3s ease}
+  .sidebar.open{transform:translateX(0)}
+  .main-content{margin-left:0}
+  .mobile-menu-btn{display:block}
+  .topbar-right{display:flex;gap:8px;flex-wrap:wrap}
+  .topbar-badge{font-size:9px;padding:2px 6px}
+  .stats-grid{grid-template-columns:1fr;gap:10px}
+  .grid-2{grid-template-columns:1fr}
+  .grid-3{grid-template-columns:1fr}
+  .pos-layout{grid-template-columns:1fr;grid-template-rows:auto 300px}
+  .menu-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+  .menu-card{padding:12px}
+  .mc-name{font-size:12px}
+  .mc-price{font-size:14px}
+  .order-hdr{padding:12px 14px}
+  .order-items-scroll{flex:1;padding:12px}
+  .order-summary-box{padding:12px 14px}
+  .order-actions-box{padding:0 14px 14px}
+  .kitchen-cols{grid-template-columns:1fr;gap:12px}
+  .kitchen-col-head{font-size:10px;padding:10px 12px}
+  .kitchen-col-body{padding:10px}
+  .kitchen-ticket{margin-bottom:10px}
+  .kt-head{padding:8px 12px}
+  .kt-items{padding:8px 12px}
+  .kt-actions{padding:8px 12px}
+  .tables-grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+  .t-card{padding:14px 10px}
+  .t-no{font-size:20px}
+  .t-seats{font-size:9px}
+  .filter-bar{flex-direction:column;gap:8px;align-items:stretch}
+  .search-box{min-width:auto;max-width:none}
+  .filter-select{min-width:auto}
+  .period-btns{justify-content:center}
+  .modal{max-width:95vw;width:auto}
+  .auth-card{width:95vw;max-width:400px;padding:24px}
+  .bill-receipt{max-width:100%;padding:16px}
+  .card-body{padding:14px}
+  .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table{min-width:600px}
+  th,td{padding:8px 6px;font-size:12px}
+  .btn-sm{padding:4px 8px;font-size:10px}
+  .btn-icon{width:24px;height:24px}
+  .flex-gap{gap:6px}
+  .mb-16{margin-bottom:12px}
+  .mb-24{margin-bottom:16px}
+  .mt-16{margin-top:12px}
+  .mt-24{margin-top:16px}
+}
+@media (max-width:480px){
+  .topbar{height:50px;padding:0 12px}
+  .page-title{font-size:16px}
+  .topbar-right{gap:4px}
+  .logo-mark{gap:8px}
+  .logo-text{font-size:18px}
+  .sidebar-logo{padding:16px 16px 12px}
+  .nav-item{padding:7px 10px;font-size:12px}
+  .user-card{padding:8px}
+  .user-name{font-size:11px}
+  .user-role{font-size:9px}
+  .stats-grid{grid-template-columns:1fr}
+  .stat-card{padding:16px}
+  .stat-value{font-size:22px}
+  .stat-label{font-size:10px}
+  .pos-layout{grid-template-rows:auto 250px}
+  .menu-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}
+  .menu-card{padding:10px}
+  .mc-name{font-size:11px}
+  .mc-price{font-size:13px}
+  .kitchen-cols{grid-template-columns:1fr}
+  .tables-grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}
+  .t-card{padding:12px 8px}
+  .t-no{font-size:18px}
+  .modal{max-width:98vw;max-height:95vh}
+  .auth-card{padding:20px}
+  .form-group{margin-bottom:12px}
+  .btn{font-size:11px;padding:7px 14px}
+  .btn-sm{font-size:9px;padding:3px 6px}
+  .badge{font-size:9px;padding:2px 6px}
+  .toast{min-width:200px;max-width:300px;font-size:12px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast-container" style="position:fixed;top:18px;right:18px;z-index:9999;display:flex;flex-direction:column;gap:7px"></div>
+
+<script>
+// ══════════════════════════════════════════════════
+//  ORDER STATUS FLOW:
+//  pending → sent_to_kitchen → preparing → ready → bill_ready → completed
+//  (pending) placed by staff
+//  (sent_to_kitchen) manager forwards
+//  (preparing) kitchen starts
+//  (ready) kitchen done
+//  (bill_ready) auto-set when ready
+//  (completed) paid & done
+// ══════════════════════════════════════════════════
+
+const DB={
+  get(k){try{return JSON.parse(localStorage.getItem('rms2_'+k))||[]}catch{return[]}},
+  set(k,d){localStorage.setItem('rms2_'+k,JSON.stringify(d))},
+  getOne(k){try{return JSON.parse(localStorage.getItem('rms2_'+k))}catch{return null}},
+  setOne(k,d){localStorage.setItem('rms2_'+k,JSON.stringify(d))},
+  newId(){return Date.now().toString(36)+Math.random().toString(36).substr(2,5)},
+  users(){return this.get('users')},orders(){return this.get('orders')},
+  bills(){return this.get('bills')},menu(){return this.get('menu')},
+  tables(){return this.get('tables')},
+  saveUsers(d){this.set('users',d)},saveOrders(d){this.set('orders',d)},
+  saveBills(d){this.set('bills',d)},saveMenu(d){this.set('menu',d)},
+  saveTables(d){this.set('tables',d)},
+};
+
+function initDB(){
+  if(DB.getOne('init2')) return;
+  DB.saveUsers([
+    {_id:'u_admin',name:'Admin',email:'admin',phone:'9000000001',password:'admin',role:'admin',is_approved:true,manager_verified:true,created_at:Date.now()-864e5*30},
+    {_id:'u_mgr',name:'Manager',email:'manager',phone:'9000000002',password:'manager',role:'shop_manager',is_approved:true,manager_verified:true,created_at:Date.now()-864e5*20},
+    {_id:'u_staff1',name:'Staff',email:'staff',phone:'9000000003',password:'staff',role:'staff',is_approved:true,manager_verified:true,created_at:Date.now()-864e5*15},
+    {_id:'u_kitchen1',name:'Kitchen',email:'kitchen',phone:'9000000004',password:'kitchen',role:'kitchen_staff',is_approved:true,manager_verified:true,created_at:Date.now()-864e5*10},
+    {_id:'u_pending1',name:'Ravi Kumar',email:'ravi@mail.com',phone:'9876543210',password:'ravi123',role:'staff',is_approved:false,manager_verified:false,created_at:Date.now()-36e5*3},
+    {_id:'u_pending2',name:'Sneha Mehta',email:'sneha@mail.com',phone:'9876543211',password:'sneha123',role:'kitchen_staff',is_approved:false,manager_verified:true,created_at:Date.now()-36e5*6},
+  ]);
+  DB.saveMenu([
+    {_id:'m1',name:'Margherita Pizza',category:'Pizza',price:299,description:'Classic tomato & mozzarella',available:true},
+    {_id:'m2',name:'BBQ Chicken Pizza',category:'Pizza',price:399,description:'Smoky BBQ, chicken & onions',available:true},
+    {_id:'m3',name:'Paneer Tikka Pizza',category:'Pizza',price:349,description:'Spiced paneer with peppers',available:true},
+    {_id:'m4',name:'Classic Burger',category:'Burgers',price:149,description:'Beef patty, lettuce & cheese',available:true},
+    {_id:'m5',name:'Crispy Chicken Burger',category:'Burgers',price:199,description:'Fried chicken, coleslaw',available:true},
+    {_id:'m6',name:'Veg Burger',category:'Burgers',price:129,description:'Spicy veg patty',available:true},
+    {_id:'m7',name:'Pasta Arrabbiata',category:'Pasta',price:249,description:'Spicy tomato penne',available:true},
+    {_id:'m8',name:'Pasta Alfredo',category:'Pasta',price:279,description:'Creamy white sauce fettuccine',available:true},
+    {_id:'m9',name:'Grilled Chicken',category:'Mains',price:329,description:'Herb-marinated, seasonal veg',available:true},
+    {_id:'m10',name:'Dal Makhani',category:'Mains',price:199,description:'Slow-cooked black lentils',available:true},
+    {_id:'m11',name:'Coke 330ml',category:'Beverages',price:60,description:'Ice cold Coca-Cola',available:true},
+    {_id:'m12',name:'Fresh Lime Soda',category:'Beverages',price:80,description:'Sweet or salted',available:true},
+    {_id:'m13',name:'Chocolate Brownie',category:'Desserts',price:120,description:'Warm with vanilla ice cream',available:true},
+    {_id:'m14',name:'Gulab Jamun',category:'Desserts',price:90,description:'Served with rabdi',available:false},
+  ]);
+  const tables=[];
+  for(let i=1;i<=12;i++) tables.push({_id:'t'+i,table_no:i,seat_capacity:i<=4?2:i<=8?4:6,status:i<=3?'occupied':'available'});
+  DB.saveTables(tables);
+  const now=Date.now(),day=864e5;
+  DB.saveOrders([
+    {_id:'o1',customer_name:'Table 1 Guest',table_no:1,items:[{_id:'m1',name:'Margherita Pizza',price:299,qty:1},{_id:'m11',name:'Coke 330ml',price:60,qty:2}],total_price:419,status:'completed',created_at:now-day*1,note:''},
+    {_id:'o2',customer_name:'Table 2 Guest',table_no:2,items:[{_id:'m5',name:'Crispy Chicken Burger',price:199,qty:2},{_id:'m12',name:'Fresh Lime Soda',price:80,qty:2}],total_price:558,status:'completed',created_at:now-day*1,note:''},
+    {_id:'o3',customer_name:'Table 3 Guest',table_no:3,items:[{_id:'m9',name:'Grilled Chicken',price:329,qty:1},{_id:'m8',name:'Pasta Alfredo',price:279,qty:1}],total_price:608,status:'sent_to_kitchen',created_at:now-36e5,note:''},
+    {_id:'o4',customer_name:'Table 4 Guest',table_no:4,items:[{_id:'m2',name:'BBQ Chicken Pizza',price:399,qty:1},{_id:'m11',name:'Coke 330ml',price:60,qty:1}],total_price:459,status:'preparing',created_at:now-36e5*2,note:'Extra spicy'},
+    {_id:'o5',customer_name:'Table 5 Guest',table_no:5,items:[{_id:'m10',name:'Dal Makhani',price:199,qty:1},{_id:'m6',name:'Veg Burger',price:129,qty:2}],total_price:457,status:'ready',created_at:now-36e5*3,note:''},
+  ]);
+  DB.saveBills([
+    {_id:'b1',order_id:'o1',table_no:1,subtotal:419,tax:75.42,total:494.42,payment_status:'paid',payment_method:'Card',created_at:now-day*1},
+    {_id:'b2',order_id:'o2',table_no:2,subtotal:558,tax:100.44,total:658.44,payment_status:'paid',payment_method:'Cash',created_at:now-day*1},
+    {_id:'b3',order_id:'o3',table_no:3,subtotal:608,tax:109.44,total:717.44,payment_status:'unpaid',payment_method:null,created_at:now-36e5},
+    {_id:'b4',order_id:'o4',table_no:4,subtotal:459,tax:82.62,total:541.62,payment_status:'unpaid',payment_method:null,created_at:now-36e5*2},
+    {_id:'b5',order_id:'o5',table_no:5,subtotal:457,tax:82.26,total:539.26,payment_status:'unpaid',payment_method:null,created_at:now-36e5*3},
+  ]);
+  DB.setOne('init2',true);
+}
+
+// ── AUTH ──────────────────────────────────────
+const Auth={
+  login(email,password){
+    const u=DB.users().find(u=>u.email===email&&u.password===password);
+    if(!u) return{error:'Invalid credentials'};
+    if(!u.manager_verified) return{error:'Pending manager verification'};
+    if(!u.is_approved) return{error:'Pending admin approval'};
+    const token=btoa(JSON.stringify({_id:u._id,role:u.role,exp:Date.now()+864e5*7}));
+    return{token,user:{...u,password:undefined}};
+  },
+  register(data){
+    const users=DB.users();
+    if(users.find(u=>u.email===data.email)) return{error:'Email already registered'};
+    const u={_id:DB.newId(),...data,is_approved:false,manager_verified:false,created_at:Date.now()};
+    users.push(u);DB.saveUsers(users);
+    return{success:true};
+  },
+  verify(token){
+    try{const p=JSON.parse(atob(token));if(p.exp<Date.now())return null;return DB.users().find(u=>u._id===p._id)||null;}catch{return null}
+  },
+  current(){const t=localStorage.getItem('rms2_token');return t?this.verify(t):null;},
+  logout(){
+    if(!confirm('Are you sure you want to logout?'))return;
+    localStorage.removeItem('rms2_token');
+    alert('Logged out successfully!');
+    App.navigate('login');
+  }
+};
+
+// ── TOAST ─────────────────────────────────────
+function toast(msg,type='info'){
+  const icons={success:'✓',error:'✕',info:'ℹ',warn:'⚠'};
+  const el=document.createElement('div');
+  el.style.cssText=`background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px 15px;min-width:240px;max-width:340px;display:flex;align-items:center;gap:9px;box-shadow:var(--shadow);animation:slideInRight 0.3s ease;font-size:13px;border-left:3px solid var(--${type==='success'?'success':type==='error'?'error':type==='warn'?'warn':'info'})`;
+  el.innerHTML=`<span style="font-size:15px">${icons[type]}</span><span style="flex:1">${msg}</span><span onclick="this.parentElement.remove()" style="cursor:pointer;color:var(--text-muted);font-size:13px;padding:2px">✕</span>`;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(()=>el.remove&&el.remove(),4000);
+}
+function openModal(html,size=''){
+  closeModal();
+  const ov=document.createElement('div');
+  ov.className='modal-overlay';ov.id='active-modal';
+  ov.innerHTML=`<div class="modal ${size}">${html}</div>`;
+  ov.addEventListener('click',e=>{if(e.target===ov)closeModal()});
+  document.body.appendChild(ov);
+}
+function closeModal(){const m=document.getElementById('active-modal');if(m)m.remove();}
+
+const fmt={
+  currency:n=>'₹'+Number(n).toFixed(2),
+  date:ts=>new Date(ts).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}),
+  time:ts=>new Date(ts).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}),
+  datetime:ts=>fmt.date(ts)+' '+fmt.time(ts),
+  age:ts=>{const d=(Date.now()-ts)/60000;return d<60?Math.floor(d)+'m ago':Math.floor(d/60)+'h ago'},
+};
+function badge(t,c){return`<span class="badge badge-${c}">${t}</span>`}
+function roleBadge(r){const m={admin:'admin',shop_manager:'manager',staff:'staff',kitchen_staff:'kitchen'};return badge(r.replace('_',' '),m[r]||'staff')}
+function statusBadge(s){
+  const labels={pending:'Pending',sent_to_kitchen:'→ Kitchen',preparing:'Preparing',ready:'Ready ✓',bill_ready:'Bill Ready',completed:'Completed',cancelled:'Cancelled'};
+  return badge(labels[s]||s,s);
+}
+
+// ── ROUTER ────────────────────────────────────
+const App={
+  user:null,currentPage:'',params:{},_refreshTimer:null,_kitchenTimer:null,
+  navigate(page,params={}){this.currentPage=page;this.params=params;this.render();},
+  render(){
+    const user=Auth.current();this.user=user;
+    if(!user&&this.currentPage!=='login'&&this.currentPage!=='register'){this.navigate('login');return;}
+    if(this.currentPage==='login'||this.currentPage==='register'){renderAuth(this.currentPage);return;}
+    renderLayout(user,this.currentPage,this.params);
+    clearInterval(this._refreshTimer);clearInterval(this._kitchenTimer);
+    if(this.currentPage==='kitchen'){
+      this._kitchenTimer=setInterval(()=>{const el=document.getElementById('kitchen-main');if(el)renderKitchenMain();},8000);
+    }
+    if(this.currentPage==='dashboard'){
+      this._refreshTimer=setInterval(()=>renderDashStats(),30000);
+    }
+  },
+  init(){initDB();const t=localStorage.getItem('rms2_token');if(t&&Auth.verify(t)){const u=Auth.verify(t);this.navigate(defaultPage(u.role));}else{this.navigate('login');}}
+};
+function defaultPage(role){
+  if(role==='admin'||role==='shop_manager') return 'dashboard';
+  if(role==='staff') return 'pos';
+  if(role==='kitchen_staff') return 'kitchen';
+  return 'dashboard';
+}
+
+// ── NAV CONFIG ────────────────────────────────
+function navConfig(role){
+  const all=[
+    {icon:'📊',label:'Dashboard',page:'dashboard',roles:['admin','shop_manager']},
+    {icon:'🖥️',label:'POS Terminal',page:'pos',roles:['staff','admin']},
+    {icon:'📋',label:'All Orders',page:'orders',roles:['admin','shop_manager','staff']},
+    {icon:'✅',label:'Forward to Kitchen',page:'forward',roles:['admin','shop_manager']},
+    {icon:'🍳',label:'Kitchen Display',page:'kitchen',roles:['kitchen_staff','admin','shop_manager']},
+    {icon:'🍽️',label:'Menu',page:'menu',roles:['admin','shop_manager','staff']},
+    {icon:'🪑',label:'Tables',page:'tables',roles:['admin','shop_manager','staff']},
+    {icon:'💳',label:'Billing',page:'billing',roles:['admin','shop_manager','staff']},
+    {icon:'👥',label:'Users',page:'users',roles:['admin']},
+    {icon:'🔔',label:'Approvals',page:'approvals',roles:['admin','shop_manager']},
+    {icon:'📈',label:'Analytics',page:'analytics',roles:['admin','shop_manager']},
+  ];
+  return all.filter(n=>n.roles.includes(role));
+}
+
+// ── LAYOUT ────────────────────────────────────
+function renderLayout(user,page,params={}){
+  const nav=navConfig(user.role);
+  const pendingOrders=DB.orders().filter(o=>o.status==='pending').length;
+  const kitchenReady=DB.orders().filter(o=>o.status==='ready').length;
+  const pendingApprovals=DB.users().filter(u=>!u.manager_verified||(u.manager_verified&&!u.is_approved)).length;
+  const aColors={admin:'#e8734a',shop_manager:'#f0a500',staff:'#4a9eff',kitchen_staff:'#b04aff'};
+  const ac=aColors[user.role]||'#607080';
+  document.getElementById('app').innerHTML=`
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-mark">
+          <div class="logo-icon">🍴</div>
+          <div><div class="logo-text">RestOS</div><div class="logo-sub">Management</div></div>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-sec-label">Navigation</div>
+        ${nav.map(n=>`
+        <div class="nav-item ${page===n.page?'active':''}" onclick="App.navigate('${n.page}')">
+          <span class="nav-icon">${n.icon}</span>
+          <span style="flex:1">${n.label}</span>
+          ${n.page==='forward'&&pendingOrders>0?`<span class="pending-count blink">${pendingOrders}</span>`:''}
+          ${n.page==='kitchen'&&kitchenReady>0?`<span class="pending-count" style="background:var(--success)">${kitchenReady}</span>`:''}
+          ${n.page==='approvals'&&pendingApprovals>0?`<span class="pending-count">${pendingApprovals}</span>`:''}
+        </div>`).join('')}
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div class="user-avatar" style="background:${ac}22;color:${ac}">${user.name.charAt(0).toUpperCase()}</div>
+          <div class="user-info">
+            <div class="user-name">${user.name}</div>
+            <div class="user-role">${user.role.replace(/_/g,' ')}</div>
+          </div>
+          <div class="logout-btn" onclick="Auth.logout()" title="Logout">⎋</div>
+        </div>
+      </div>
+    </aside>
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+        <h1 class="page-title" id="page-title">${pageTitle(page)}</h1>
+        <div class="topbar-right">
+          ${kitchenReady>0?`<span style="font-size:11px;font-family:var(--font-mono);color:var(--success);display:flex;align-items:center;gap:5px"><span style="width:7px;height:7px;border-radius:50%;background:var(--success);animation:pulse 1s infinite;display:inline-block"></span>${kitchenReady} ORDER${kitchenReady>1?'S':''} READY</span>`:''}
+          <span style="font-size:11px;color:var(--text-muted);font-family:var(--font-mono);display:flex;align-items:center"><span class="refresh-dot"></span>LIVE</span>
+          <label class="toggle" style="margin:0 8px" title="Toggle Dark/Light Mode">
+            <input type="checkbox" id="theme-toggle" onchange="toggleTheme()">
+            <span class="toggle-slider"></span>
+          </label>
+          <span class="topbar-badge">${user.role.replace(/_/g,' ').toUpperCase()}</span>
+        </div>
+      </header>
+      <div class="${page==='pos'||page==='kitchen'?'page-content full':'page-content'} fade-in" id="page-body">Loading…</div>
+    </main>
+  </div>`;
+  renderPage(page,params);
+}
+function pageTitle(p){
+  const t={dashboard:'Dashboard',pos:'POS Terminal',orders:'Order Management',forward:'Forward to Kitchen',kitchen:'Kitchen Display',menu:'Menu Management',tables:'Table Management',billing:'Billing & Payments',users:'User Management',approvals:'Approval Queue',analytics:'Analytics & Reports'};
+  return t[p]||p;
+}
+function renderPage(page,params={}){
+  const fns={dashboard:renderDashboard,pos:renderPOS,orders:renderOrders,forward:renderForward,kitchen:renderKitchen,menu:renderMenu,tables:renderTables,billing:renderBilling,users:renderUsers,approvals:renderApprovals,analytics:renderAnalytics};
+  if(fns[page]) fns[page](params);
+}
+
+// ══════════════════════════════════════════════
+//  AUTH PAGE
+// ══════════════════════════════════════════════
+function renderAuth(tab='login'){
+  document.getElementById('app').innerHTML=`
+  <div class="auth-screen">
+    <div class="auth-bg"></div><div class="auth-grid"></div>
+    <div class="auth-card">
+      <div style="text-align:center;margin-bottom:28px">
+        <div style="width:50px;height:50px;border-radius:12px;background:linear-gradient(135deg,#f0a500,#e8734a);display:inline-flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:10px">🍴</div>
+        <div style="font-family:var(--font-head);font-size:26px;margin-bottom:3px">RestOS</div>
+        <div style="color:var(--text-muted);font-size:12px">Restaurant Management System</div>
+      </div>
+      <div class="auth-tabs">
+        <div class="auth-tab ${tab==='login'?'active':''}" onclick="renderAuth('login')">Sign In</div>
+        <div class="auth-tab ${tab==='register'?'active':''}" onclick="renderAuth('register')">Register</div>
+      </div>
+      ${tab==='login'?loginForm():registerForm()}
+    </div>
+  </div>`;
+}
+function loginForm(){return`
+  <div class="info-box">
+    <strong>Demo Logins</strong><br>
+    Admin: <code>admin / admin</code> &nbsp;·&nbsp; Manager: <code>manager / manager</code><br>
+    Staff: <code>staff / staff</code> &nbsp;·&nbsp; Kitchen: <code>kitchen / kitchen</code>
+  </div>
+  <div class="form-group"><label class="form-label">Username / Email</label><input class="form-input" id="l-email" placeholder="Enter username or email"></div>
+  <div class="form-group"><label class="form-label">Password</label><input class="form-input" type="password" id="l-pass" placeholder="Password"></div>
+  <button class="btn btn-primary btn-full" style="margin-top:8px" onclick="doLogin()">Sign In →</button>
+`}
+function registerForm(){return`
+  <div class="warn-box">New accounts need Manager verification + Admin approval.</div>
+  <div class="grid-2">
+    <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" id="r-name" placeholder="Your name"></div>
+    <div class="form-group"><label class="form-label">Phone</label><input class="form-input" id="r-phone" placeholder="10-digit"></div>
+  </div>
+  <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="r-email" placeholder="your@email.com"></div>
+  <div class="form-group"><label class="form-label">Password</label><input class="form-input" type="password" id="r-pass" placeholder="Min 6 chars"></div>
+  <div class="form-group"><label class="form-label">Register As</label>
+    <select class="form-select" id="r-role">
+      <option value="staff">Staff</option>
+      <option value="kitchen_staff">Kitchen Staff</option>
+    </select>
+  </div>
+  <button class="btn btn-primary btn-full" style="margin-top:8px" onclick="doRegister()">Create Account →</button>
+`}
+function doLogin(){
+  const email=document.getElementById('l-email').value.trim();
+  const pass=document.getElementById('l-pass').value.trim();
+  if(!email||!pass){toast('Fill all fields','warn');return}
+  const res=Auth.login(email,pass);
+  if(res.error){toast(res.error,'error');return}
+  localStorage.setItem('rms2_token',res.token);
+  toast('Welcome, '+res.user.name+'!','success');
+  App.navigate(defaultPage(res.user.role));
+}
+function doRegister(){
+  const name=document.getElementById('r-name').value.trim();
+  const phone=document.getElementById('r-phone').value.trim();
+  const email=document.getElementById('r-email').value.trim();
+  const password=document.getElementById('r-pass').value.trim();
+  const role=document.getElementById('r-role').value;
+  if(!name||!phone||!email||!password){toast('Fill all fields','warn');return}
+  if(password.length<6){toast('Password too short','warn');return}
+  const res=Auth.register({name,phone,email,password,role});
+  if(res.error){toast(res.error,'error');return}
+  toast('Registered! Awaiting verification.','success');
+  renderAuth('login');
+}
+
+// ══════════════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════════════
+function getStats(){
+  const orders=DB.orders(),bills=DB.bills(),users=DB.users(),tables=DB.tables();
+  const today=new Date();today.setHours(0,0,0,0);
+  const totalRev=bills.filter(b=>b.payment_status==='paid').reduce((s,b)=>s+b.total,0);
+  const todayRev=bills.filter(b=>b.payment_status==='paid'&&b.created_at>=today.getTime()).reduce((s,b)=>s+b.total,0);
+  return{
+    totalOrders:orders.length,
+    pending:orders.filter(o=>o.status==='pending').length,
+    inKitchen:orders.filter(o=>['sent_to_kitchen','preparing'].includes(o.status)).length,
+    readyOrders:orders.filter(o=>o.status==='ready').length,
+    totalRev,todayRev,
+    activeTables:tables.filter(t=>t.status==='occupied').length,
+    totalTables:tables.length,
+    pendingBills:bills.filter(b=>b.payment_status==='unpaid').length,
+    totalUsers:users.length,
+    pendingApprovals:users.filter(u=>!u.manager_verified||(u.manager_verified&&!u.is_approved)).length,
+  };
+}
+function renderDashStats(){
+  const s=getStats();
+  const el=document.getElementById('dash-stats');if(!el)return;
+  el.innerHTML=`
+  <div class="stat-card amber"><div class="stat-icon">💰</div><div class="stat-value">${fmt.currency(s.totalRev)}</div><div class="stat-label">Total Revenue</div><div class="stat-change">↑ ${fmt.currency(s.todayRev)} today</div></div>
+  <div class="stat-card coral"><div class="stat-icon">🧾</div><div class="stat-value">${s.totalOrders}</div><div class="stat-label">Total Orders</div><div class="stat-change">${s.pending} pending · ${s.inKitchen} in kitchen</div></div>
+  <div class="stat-card purple"><div class="stat-icon">🍳</div><div class="stat-value">${s.readyOrders}</div><div class="stat-label">Ready to Serve</div><div class="stat-change">${s.inKitchen} being prepared</div></div>
+  <div class="stat-card green"><div class="stat-icon">🪑</div><div class="stat-value">${s.activeTables}<span style="font-size:13px;color:var(--text-muted)">/${s.totalTables}</span></div><div class="stat-label">Active Tables</div><div class="stat-change">${s.pendingBills} pending bills</div></div>`;
+}
+function renderDashboard(){
+  const orders=DB.orders().slice().sort((a,b)=>b.created_at-a.created_at).slice(0,6);
+  const bills=DB.bills().filter(b=>b.payment_status==='unpaid');
+  document.getElementById('page-body').innerHTML=`
+  <div id="dash-stats" class="stats-grid"></div>
+  <!-- PIPELINE -->
+  <div class="card mb-24">
+    <div class="card-header"><span class="card-title">🔄 Order Workflow Pipeline</span></div>
+    <div class="card-body">
+      <div class="pipeline">
+        ${['Staff Places Order','Manager Reviews','Sent to Kitchen','Kitchen Preparing','Ready to Serve','Bill Ready','Completed'].map((s,i)=>`
+        <div class="pipe-step">
+          <div class="pipe-node ${i===0?'active':'idle'}">${s}</div>
+          ${i<6?`<div class="pipe-arrow">→</div>`:''}
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>
+  <div class="grid-2 mb-24">
+    <div class="card">
+      <div class="card-header"><span class="card-title">📦 Recent Orders</span><button class="btn btn-sm btn-ghost" onclick="App.navigate('orders')">View All</button></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Table</th><th>Total</th><th>Status</th><th>Time</th></tr></thead>
+          <tbody>
+            ${orders.map(o=>`<tr>
+              <td class="td-mono">#${o._id.slice(-4).toUpperCase()}</td>
+              <td class="td-mono">T-${o.table_no}</td>
+              <td class="td-mono">${fmt.currency(o.total_price)}</td>
+              <td>${statusBadge(o.status)}</td>
+              <td style="font-size:11px;color:var(--text-muted)">${fmt.age(o.created_at)}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">💳 Pending Bills</span><button class="btn btn-sm btn-ghost" onclick="App.navigate('billing')">Pay All</button></div>
+      <div class="card-body" style="padding:0">
+        ${bills.length===0?`<div class="empty-state"><div class="empty-icon">✅</div><div class="empty-title">All bills settled</div></div>`:
+          bills.map(b=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid var(--border)">
+            <div><div style="font-weight:600;font-size:13px">Table ${b.table_no}</div><div style="font-size:11px;color:var(--text-muted);font-family:var(--font-mono)">#${b.order_id.slice(-4).toUpperCase()}</div></div>
+            <div style="text-align:right"><div style="font-family:var(--font-mono);color:var(--accent)">${fmt.currency(b.total)}</div><button class="btn btn-sm btn-success" style="margin-top:4px" onclick="processPayment('${b._id}')">Pay</button></div>
+          </div>`).join('')}
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><span class="card-title">📊 Revenue Chart</span><div class="period-btns"><button class="period-btn active" onclick="setPeriod('week',this)">Week</button><button class="period-btn" onclick="setPeriod('month',this)">Month</button></div></div>
+    <div class="card-body"><div class="chart-container"><canvas id="rev-chart"></canvas></div></div>
+  </div>`;
+  renderDashStats();
+  setTimeout(()=>drawBarChart('week'),80);
+}
+function setPeriod(p,el){document.querySelectorAll('.period-btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');drawBarChart(p);}
+function drawBarChart(period){
+  const c=document.getElementById('rev-chart');if(!c)return;
+  const ctx=c.getContext('2d');
+  const bills=DB.bills().filter(b=>b.payment_status==='paid');
+  const now=Date.now();let labels=[],data=[];
+  if(period==='week'){
+    for(let i=6;i>=0;i--){const d=new Date(now-864e5*i);labels.push(d.toLocaleDateString('en-IN',{weekday:'short'}));const s=new Date(d);s.setHours(0,0,0,0);const e=new Date(d);e.setHours(23,59,59,999);data.push(bills.filter(b=>b.created_at>=s&&b.created_at<=e).reduce((s,b)=>s+b.total,0));}
+  }else{
+    for(let i=29;i>=0;i-=2){const d=new Date(now-864e5*i);labels.push(d.getDate()+'/'+(d.getMonth()+1));const s=new Date(d);s.setHours(0,0,0,0);const e=new Date(now-864e5*(i-2));e.setHours(23,59,59,999);data.push(bills.filter(b=>b.created_at>=s&&b.created_at<=e).reduce((s,b)=>s+b.total,0));}
+  }
+  const maxV=Math.max(...data,1),w=c.parentElement.clientWidth,h=220;
+  c.width=w;c.height=h;ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle='rgba(30,42,56,0.8)';ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){const y=18+(h-38)*(1-i/4);ctx.beginPath();ctx.moveTo(44,y);ctx.lineTo(w-8,y);ctx.stroke();}
+  ctx.fillStyle='#607080';ctx.font='10px IBM Plex Mono';ctx.textAlign='right';
+  for(let i=0;i<=4;i++){const y=18+(h-38)*(1-i/4);ctx.fillText('₹'+(maxV*i/4/1000).toFixed(1)+'k',40,y+4);}
+  const bW=(w-60)/labels.length*0.6,gap=(w-60)/labels.length;
+  const grad=ctx.createLinearGradient(0,0,0,h);
+  grad.addColorStop(0,'rgba(240,165,0,0.9)');grad.addColorStop(1,'rgba(232,115,74,0.5)');
+  labels.forEach((l,i)=>{
+    const x=52+gap*i+(gap-bW)/2,bH=data[i]/maxV*(h-48),y=h-28-bH;
+    ctx.fillStyle=grad;
+    ctx.beginPath();ctx.moveTo(x+3,y);ctx.lineTo(x+bW-3,y);ctx.quadraticCurveTo(x+bW,y,x+bW,y+3);ctx.lineTo(x+bW,h-28);ctx.lineTo(x,h-28);ctx.lineTo(x,y+3);ctx.quadraticCurveTo(x,y,x+3,y);ctx.fill();
+    ctx.fillStyle='#607080';ctx.font='10px IBM Plex Mono';ctx.textAlign='center';ctx.fillText(l,x+bW/2,h-12);
+  });
+}
+
+// ══════════════════════════════════════════════
+//  POS TERMINAL (Staff places order)
+// ══════════════════════════════════════════════
+let posCart=[];
+function renderPOS(){
+  const items=DB.menu();const tables=DB.tables();
+  const cats=['All',...new Set(items.map(m=>m.category))];
+  document.getElementById('page-body').innerHTML=`
+  <div class="pos-layout">
+    <div class="pos-menu-panel">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <div style="font-size:11px;font-weight:700;color:var(--text-muted);letter-spacing:1px">SELECT ITEMS</div>
+        <div class="search-box" style="max-width:190px"><span class="search-icon">🔍</span><input class="form-input" id="pos-search" placeholder="Search…" oninput="posSearch()"></div>
+      </div>
+      <div class="menu-cats">${cats.map(c=>`<div class="cat-btn ${c==='All'?'active':''}" onclick="posSetCat('${c}',this)">${c}</div>`).join('')}</div>
+      <div class="menu-grid" id="pos-grid">${renderMenuCards(items,'All')}</div>
+    </div>
+    <div class="pos-order-panel">
+      <div class="order-hdr">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <span style="font-size:13px;font-weight:700">🧾 New Order</span>
+          <button class="btn btn-sm btn-ghost" onclick="posCart=[];renderCart()">Clear</button>
+        </div>
+        <div class="grid-2">
+          <div>
+            <div class="form-label" style="margin-bottom:3px">Table</div>
+            <select class="form-select" id="pos-table" style="height:34px;font-size:12px">
+              <option value="">Select Table</option>
+              ${tables.map(t=>`<option value="${t.table_no}">T-${t.table_no} (${t.seat_capacity} seats)</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <div class="form-label" style="margin-bottom:3px">Customer</div>
+            <input class="form-input" id="pos-cust" placeholder="Walk-in" style="height:34px;font-size:12px">
+          </div>
+        </div>
+        <div style="margin-top:8px">
+          <div class="form-label" style="margin-bottom:3px">Note to Kitchen</div>
+          <input class="form-input" id="pos-note" placeholder="Allergies, special requests…" style="height:32px;font-size:12px">
+        </div>
+      </div>
+      <div class="order-items-scroll" id="cart-items">
+        <div class="empty-state" style="padding:30px 10px"><div class="empty-icon">🛒</div><div class="empty-title">Cart empty</div><div class="empty-text">Tap menu items to add</div></div>
+      </div>
+      <div class="order-summary-box" id="order-summary" style="display:none">
+        <div class="sum-row"><span>Subtotal</span><span id="sum-sub">₹0.00</span></div>
+        <div class="sum-row"><span>GST (18%)</span><span id="sum-tax">₹0.00</span></div>
+        <div class="sum-row total"><span>Total</span><span id="sum-tot">₹0.00</span></div>
+      </div>
+      <div class="order-actions-box">
+        <div class="kitchen-box" style="font-size:11px;margin-bottom:0">⚡ Order will be sent to Manager for review before going to Kitchen</div>
+        <button class="btn btn-primary btn-full" onclick="placeOrder()">📤 Place Order</button>
+      </div>
+    </div>
+  </div>`;
+  posCart=[];
+}
+function renderMenuCards(items,cat){
+  const f=cat==='All'?items:items.filter(m=>m.category===cat);
+  return f.map(m=>`<div class="menu-card ${m.available?'':'unavailable'}" onclick="addToCart('${m._id}')">
+    <div class="mc-cat">${m.category}</div><div class="mc-name">${m.name}</div>
+    <div class="mc-price">${fmt.currency(m.price)}</div><div class="mc-add">+</div>
+  </div>`).join('');
+}
+function posSetCat(cat,el){document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');document.getElementById('pos-grid').innerHTML=renderMenuCards(DB.menu(),cat);}
+function posSearch(){const q=document.getElementById('pos-search').value.toLowerCase();document.getElementById('pos-grid').innerHTML=renderMenuCards(DB.menu().filter(m=>m.name.toLowerCase().includes(q)||m.category.toLowerCase().includes(q)),'All');}
+function addToCart(id){const item=DB.menu().find(m=>m._id===id);if(!item)return;const ex=posCart.find(c=>c._id===id);ex?ex.qty++:posCart.push({...item,qty:1});renderCart();}
+function updateQty(id,d){const item=posCart.find(c=>c._id===id);if(!item)return;item.qty+=d;if(item.qty<=0)posCart=posCart.filter(c=>c._id!==id);renderCart();}
+function renderCart(){
+  const ci=document.getElementById('cart-items');const os=document.getElementById('order-summary');if(!ci)return;
+  if(!posCart.length){ci.innerHTML=`<div class="empty-state" style="padding:30px 10px"><div class="empty-icon">🛒</div><div class="empty-title">Cart empty</div><div class="empty-text">Tap menu items to add</div></div>`;if(os)os.style.display='none';return;}
+  ci.innerHTML=posCart.map(c=>`<div class="oi-row">
+    <div><div class="oi-name">${c.name}</div><div class="oi-unit">${fmt.currency(c.price)} ea</div></div>
+    <div class="qty-ctrl"><div class="qty-btn" onclick="updateQty('${c._id}',-1)">−</div><div class="qty-val">${c.qty}</div><div class="qty-btn" onclick="updateQty('${c._id}',1)">+</div></div>
+    <div class="oi-price">${fmt.currency(c.price*c.qty)}</div>
+  </div>`).join('');
+  const sub=posCart.reduce((s,c)=>s+c.price*c.qty,0),tax=sub*0.18;
+  if(os){os.style.display='block';document.getElementById('sum-sub').textContent=fmt.currency(sub);document.getElementById('sum-tax').textContent=fmt.currency(tax);document.getElementById('sum-tot').textContent=fmt.currency(sub+tax);}
+}
+function placeOrder(){
+  if(!confirm('Are you sure you want to place this order?'))return;
+  const tableNo=document.getElementById('pos-table').value;
+  const cust=(document.getElementById('pos-cust').value.trim()||'Walk-in');
+  const note=document.getElementById('pos-note').value.trim();
+  if(!tableNo){toast('Select a table','warn');return}
+  if(!posCart.length){toast('Cart is empty','warn');return}
+  const sub=posCart.reduce((s,c)=>s+c.price*c.qty,0);
+  const oid=DB.newId();
+  const order={_id:oid,customer_name:cust,table_no:parseInt(tableNo),items:posCart.map(c=>({_id:c._id,name:c.name,price:c.price,qty:c.qty})),total_price:sub,status:'pending',created_at:Date.now(),note};
+  const orders=DB.orders();orders.push(order);DB.saveOrders(orders);
+  const tables=DB.tables();const t=tables.find(t=>t.table_no===parseInt(tableNo));if(t)t.status='occupied';DB.saveTables(tables);
+  const tax=sub*0.18;
+  DB.saveBills([...DB.bills(),{_id:DB.newId(),order_id:oid,table_no:parseInt(tableNo),subtotal:sub,tax,total:sub+tax,payment_status:'unpaid',payment_method:null,created_at:Date.now()}]);
+  toast(`Order placed for T-${tableNo} — awaiting manager review`,'success');
+  posCart=[];renderCart();
+  document.getElementById('pos-table').value='';document.getElementById('pos-cust').value='';document.getElementById('pos-note').value='';
+}
+
+// ══════════════════════════════════════════════
+//  FORWARD TO KITCHEN (Manager's job)
+// ══════════════════════════════════════════════
+function renderForward(){
+  const pending=DB.orders().filter(o=>o.status==='pending').sort((a,b)=>a.created_at-b.created_at);
+  const inKitchen=DB.orders().filter(o=>['sent_to_kitchen','preparing','ready'].includes(o.status)).sort((a,b)=>b.created_at-a.created_at);
+  document.getElementById('page-body').innerHTML=`
+  <div class="warn-box">📋 Review orders from staff and forward them to the kitchen. You can also cancel orders from here.</div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">⏳ Pending Review <span class="pending-count blink" style="margin-left:6px">${pending.length}</span></span>
+        ${pending.length>0?`<button class="btn btn-sm btn-kitchen" onclick="forwardAll()">Forward All →</button>`:''}
+      </div>
+      <div id="pending-review-list">
+        ${pending.length===0?`<div class="empty-state"><div class="empty-icon">🎉</div><div class="empty-title">No pending orders</div></div>`:
+          pending.map(o=>reviewCard(o)).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">👁 In Progress (Manager View)</span></div>
+      <div id="inprogress-list">
+        ${inKitchen.length===0?`<div class="empty-state"><div class="empty-icon">🍳</div><div class="empty-title">Nothing in kitchen</div></div>`:
+          inKitchen.map(o=>progressCard(o)).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+function reviewCard(o){
+  return`<div id="rc-${o._id}" style="padding:14px 18px;border-bottom:1px solid var(--border)">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+      <div>
+        <div style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted)">ORDER #${o._id.slice(-4).toUpperCase()}</div>
+        <div style="font-weight:700;font-size:14px;margin-top:2px">Table T-${o.table_no}</div>
+        <div style="font-size:12px;color:var(--text-muted)">${o.customer_name}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-family:var(--font-mono);color:var(--accent);font-size:14px">${fmt.currency(o.total_price)}</div>
+        <div style="font-size:10px;color:var(--text-dim);font-family:var(--font-mono);margin-top:2px">${fmt.age(o.created_at)}</div>
+      </div>
+    </div>
+    <div style="background:var(--surface2);border-radius:var(--radius-sm);padding:10px;margin-bottom:10px;font-size:12px">
+      ${o.items.map(i=>`<div style="display:flex;justify-content:space-between;padding:3px 0"><span>• ${i.name}</span><span style="font-family:var(--font-mono)">×${i.qty}</span></div>`).join('')}
+      ${o.note?`<div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border);color:var(--warn);font-size:11px">📝 ${o.note}</div>`:''}
+    </div>
+    <div style="display:flex;gap:7px">
+      <button class="btn btn-kitchen btn-sm" style="flex:1" onclick="forwardToKitchen('${o._id}')">🍳 Forward to Kitchen</button>
+      <button class="btn btn-error btn-sm" onclick="cancelOrder('${o._id}')">✕ Cancel</button>
+    </div>
+  </div>`;
+}
+function progressCard(o){
+  const icon={sent_to_kitchen:'📨',preparing:'🔥',ready:'✅',bill_ready:'💳'}[o.status]||'📦';
+  return`<div style="padding:12px 18px;border-bottom:1px solid var(--border)">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted)">#${o._id.slice(-4).toUpperCase()} · T-${o.table_no}</div>
+        <div style="font-size:13px;font-weight:600;margin-top:2px">${o.items.map(i=>i.name+'×'+i.qty).join(', ')}</div>
+      </div>
+      <div style="text-align:right">
+        ${statusBadge(o.status)}
+        <div style="font-size:10px;color:var(--text-dim);font-family:var(--font-mono);margin-top:4px">${fmt.age(o.created_at)}</div>
+      </div>
+    </div>
+  </div>`;
+}
+function forwardToKitchen(id){
+  if(!confirm('Are you sure you want to forward this order to the kitchen?'))return;
+  const orders=DB.orders();const o=orders.find(o=>o._id===id);
+  if(o){o.status='sent_to_kitchen';}
+  DB.saveOrders(orders);
+  toast('Order forwarded to kitchen!','success');
+  renderForward();
+}
+function forwardAll(){
+  if(!confirm('Are you sure you want to forward ALL pending orders to the kitchen?'))return;
+  const orders=DB.orders();
+  let count=0;
+  orders.filter(o=>o.status==='pending').forEach(o=>{o.status='sent_to_kitchen';count++;});
+  DB.saveOrders(orders);
+  toast(`${count} order(s) forwarded to kitchen`,'success');
+  renderForward();
+}
+function cancelOrder(id){
+  if(!confirm('Cancel this order?'))return;
+  const orders=DB.orders();const o=orders.find(o=>o._id===id);
+  if(o){
+    o.status='cancelled';
+    const tables=DB.tables();const t=tables.find(t=>t.table_no===o.table_no);
+    if(t&&!orders.some(x=>x._id!==id&&x.table_no===o.table_no&&['pending','sent_to_kitchen','preparing','ready'].includes(x.status)))t.status='available';
+    DB.saveTables(tables);
+  }
+  DB.saveOrders(orders);
+  toast('Order cancelled','success');
+  renderForward();
+}
+
+// ══════════════════════════════════════════════
+//  KITCHEN DISPLAY (Kitchen Staff)
+// ══════════════════════════════════════════════
+function renderKitchen(){
+  document.getElementById('page-body').innerHTML=`
+  <div class="kitchen-layout">
+    <div class="kitchen-header">
+      <div style="display:flex;align-items:center;gap:12px">
+        <span style="font-size:28px">🍳</span>
+        <div><div style="font-family:var(--font-head);font-size:22px">Kitchen Display</div><div style="font-size:11px;color:var(--text-muted);font-family:var(--font-mono)">Auto-refreshes every 8 seconds</div></div>
+      </div>
+      <button class="btn btn-secondary" onclick="renderKitchenMain()">↺ Refresh</button>
+    </div>
+    <div id="kitchen-main"></div>
+  </div>`;
+  renderKitchenMain();
+}
+function renderKitchenMain(){
+  const orders=DB.orders();
+  const sent=orders.filter(o=>o.status==='sent_to_kitchen').sort((a,b)=>a.created_at-b.created_at);
+  const prep=orders.filter(o=>o.status==='preparing').sort((a,b)=>a.created_at-b.created_at);
+  const ready=orders.filter(o=>o.status==='ready').sort((a,b)=>b.created_at-a.created_at);
+  const el=document.getElementById('kitchen-main');if(!el)return;
+  el.innerHTML=`
+  <div class="kitchen-cols">
+    <div>
+      <div class="kitchen-col-head sent"><span>📨 Incoming</span><span style="font-size:16px">${sent.length}</span></div>
+      <div class="kitchen-col-body" id="kc-sent">
+        ${sent.length===0?`<div class="empty-col">No incoming orders</div>`:sent.map(o=>kitchenTicket(o,'sent')).join('')}
+      </div>
+    </div>
+    <div>
+      <div class="kitchen-col-head prep"><span>🔥 Preparing</span><span style="font-size:16px">${prep.length}</span></div>
+      <div class="kitchen-col-body" id="kc-prep">
+        ${prep.length===0?`<div class="empty-col">Nothing on the stove</div>`:prep.map(o=>kitchenTicket(o,'prep')).join('')}
+      </div>
+    </div>
+    <div>
+      <div class="kitchen-col-head rdy"><span>✅ Ready</span><span style="font-size:16px">${ready.length}</span></div>
+      <div class="kitchen-col-body" id="kc-rdy">
+        ${ready.length===0?`<div class="empty-col">Nothing ready yet</div>`:ready.map(o=>kitchenTicket(o,'rdy')).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+function kitchenTicket(o,col){
+  const age=Math.floor((Date.now()-o.created_at)/60000);
+  const ageColor=age>20?'var(--error)':age>10?'var(--warn)':'var(--success)';
+  return`<div class="kitchen-ticket">
+    <div class="kt-head">
+      <div>
+        <div class="kt-order-id">#${o._id.slice(-4).toUpperCase()}</div>
+        <div class="kt-table">Table T-${o.table_no} · ${o.customer_name}</div>
+      </div>
+      <div class="kt-timer" style="color:${ageColor}">${age}m ago</div>
+    </div>
+    <div class="kt-items">
+      ${o.items.map(i=>`<div class="kt-item-row"><span class="kt-item-name">${i.name}</span><span style="font-family:var(--font-mono);font-weight:700">×${i.qty}</span></div>`).join('')}
+      ${o.note?`<div style="margin-top:8px;padding:6px 8px;background:rgba(240,165,0,0.08);border-radius:4px;font-size:11px;color:var(--warn)">📝 ${o.note}</div>`:''}
+    </div>
+    <div class="kt-actions">
+      ${col==='sent'?`<button class="btn btn-info btn-sm btn-full" onclick="kitchenUpdateStatus('${o._id}','preparing')">🔥 Start Preparing</button>`:''}
+      ${col==='prep'?`<button class="btn btn-success btn-sm btn-full" onclick="kitchenUpdateStatus('${o._id}','ready')">✅ Mark Ready</button>`:''}
+      ${col==='rdy'?`<div style="text-align:center;font-size:11px;color:var(--success);font-family:var(--font-mono);width:100%">READY TO SERVE · BILL PENDING</div>`:''}
+    </div>
+  </div>`;
+}
+function kitchenUpdateStatus(id,status){
+  const orders=DB.orders();const o=orders.find(o=>o._id===id);
+  if(o){
+    o.status=status;
+    // When ready, notify billing side (bill stays unpaid but order is ready)
+    if(status==='ready'){
+      toast(`Order #${id.slice(-4).toUpperCase()} is READY TO SERVE!`,'success');
+    }
+  }
+  DB.saveOrders(orders);
+  renderKitchenMain();
+  // Update sidebar count
+  const user=Auth.current();
+  renderLayout(user,App.currentPage,App.params);
+  renderKitchen();
+}
+
+// ══════════════════════════════════════════════
+//  ALL ORDERS
+// ══════════════════════════════════════════════
+function renderOrders(){
+  document.getElementById('page-body').innerHTML=`
+  <div class="filter-bar">
+    <div class="search-box"><span class="search-icon">🔍</span><input class="form-input" id="os" placeholder="Search…" oninput="filterOrders()"></div>
+    <select class="form-select filter-select" id="ost" onchange="filterOrders()">
+      <option value="">All Status</option>
+      <option value="pending">Pending</option>
+      <option value="sent_to_kitchen">Sent to Kitchen</option>
+      <option value="preparing">Preparing</option>
+      <option value="ready">Ready</option>
+      <option value="completed">Completed</option>
+      <option value="cancelled">Cancelled</option>
+    </select>
+    ${Auth.current().role==='staff'||Auth.current().role==='admin'?`<button class="btn btn-primary" onclick="App.navigate('pos')">+ New Order</button>`:''}
+  </div>
+  <div class="card">
+    <div class="card-header"><span class="card-title">📦 All Orders</span></div>
+    <div class="table-wrap" id="ot">${renderOrdersTable(DB.orders())}</div>
+  </div>`;
+}
+function renderOrdersTable(orders){
+  if(!orders.length) return`<div class="empty-state"><div class="empty-icon">📦</div><div class="empty-title">No orders</div></div>`;
+  const sorted=[...orders].sort((a,b)=>b.created_at-a.created_at);
+  return`<table><thead><tr><th>ID</th><th>Customer</th><th>Table</th><th>Items</th><th>Total</th><th>Status</th><th>Note</th><th>Time</th><th>Actions</th></tr></thead><tbody>
+  ${sorted.map(o=>`<tr>
+    <td class="td-mono">#${o._id.slice(-6).toUpperCase()}</td>
+    <td>${o.customer_name}</td>
+    <td class="td-mono">T-${o.table_no}</td>
+    <td style="font-size:11px;color:var(--text-muted);max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${o.items.map(i=>i.name+'×'+i.qty).join(', ')}</td>
+    <td class="td-mono">${fmt.currency(o.total_price)}</td>
+    <td>${statusBadge(o.status)}</td>
+    <td style="font-size:11px;color:var(--warn)">${o.note||'—'}</td>
+    <td class="td-mono" style="font-size:10px">${fmt.datetime(o.created_at)}</td>
+    <td><div class="flex-gap">
+      <button class="btn btn-sm btn-ghost btn-icon" onclick="viewOrder('${o._id}')" title="View">👁</button>
+      ${o.status==='pending'&&(Auth.current().role==='admin'||Auth.current().role==='shop_manager')?`<button class="btn btn-sm btn-kitchen btn-icon" onclick="forwardToKitchen('${o._id}');renderOrders()" title="Forward">🍳</button>`:''}
+      ${o.status==='pending'&&(Auth.current().role==='admin'||Auth.current().role==='shop_manager')?`<button class="btn btn-sm btn-error btn-icon" onclick="cancelOrder('${o._id}');renderOrders()" title="Cancel">✕</button>`:''}
+    </div></td>
+  </tr>`).join('')}
+  </tbody></table>`;
+}
+function filterOrders(){
+  const q=document.getElementById('os').value.toLowerCase();
+  const st=document.getElementById('ost').value;
+  let orders=DB.orders();
+  if(q) orders=orders.filter(o=>o.customer_name.toLowerCase().includes(q)||String(o.table_no).includes(q));
+  if(st) orders=orders.filter(o=>o.status===st);
+  document.getElementById('ot').innerHTML=renderOrdersTable(orders);
+}
+function viewOrder(id){
+  const o=DB.orders().find(o=>o._id===id);if(!o)return;
+  const bill=DB.bills().find(b=>b.order_id===id);
+  openModal(`
+  <div class="modal-header"><span class="modal-title">Order #${o._id.slice(-6).toUpperCase()}</span><span class="modal-close" onclick="closeModal()">✕</span></div>
+  <div class="modal-body">
+    <div class="grid-2 mb-16">
+      <div><div class="form-label">Customer</div><div style="font-weight:600">${o.customer_name}</div></div>
+      <div><div class="form-label">Table</div><div class="td-mono">T-${o.table_no}</div></div>
+      <div><div class="form-label">Status</div>${statusBadge(o.status)}</div>
+      <div><div class="form-label">Time</div><div style="font-size:11px;font-family:var(--font-mono)">${fmt.datetime(o.created_at)}</div></div>
+    </div>
+    ${o.note?`<div class="warn-box">📝 Note: ${o.note}</div>`:''}
+    <div class="form-label mb-16" style="margin-bottom:8px">Order Items</div>
+    <table><thead><tr><th>Item</th><th>Qty</th><th>Unit</th><th>Total</th></tr></thead><tbody>
+      ${o.items.map(i=>`<tr><td>${i.name}</td><td class="td-mono">${i.qty}</td><td class="td-mono">${fmt.currency(i.price)}</td><td class="td-mono">${fmt.currency(i.price*i.qty)}</td></tr>`).join('')}
+    </tbody></table>
+    ${bill?`<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px"><span style="color:var(--text-muted)">Subtotal</span><span class="td-mono">${fmt.currency(bill.subtotal)}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px"><span style="color:var(--text-muted)">GST 18%</span><span class="td-mono">${fmt.currency(bill.tax)}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:700;font-family:var(--font-mono);border-top:1px solid var(--border);padding-top:8px;margin-top:4px"><span>Total</span><span style="color:var(--accent)">${fmt.currency(bill.total)}</span></div>
+      <div style="margin-top:8px">${badge(bill.payment_status==='paid'?'Paid':'Unpaid',bill.payment_status)}</div>
+    </div>`:''}
+  </div>
+  <div class="modal-footer">
+    ${o.status==='pending'&&(Auth.current().role==='admin'||Auth.current().role==='shop_manager')?`<button class="btn btn-kitchen" onclick="forwardToKitchen('${o._id}');closeModal();renderOrders()">→ Kitchen</button>`:''}
+    ${bill&&bill.payment_status==='unpaid'&&o.status==='ready'?`<button class="btn btn-success" onclick="processPayment('${bill._id}');closeModal()">💳 Process Bill</button>`:''}
+    <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+  </div>`);
+}
+
+// ══════════════════════════════════════════════
+//  MENU
+// ══════════════════════════════════════════════
+function renderMenu(){
+  const items=DB.menu();const cats=[...new Set(items.map(m=>m.category))];
+  const canEdit=['admin','shop_manager'].includes(Auth.current().role);
+  document.getElementById('page-body').innerHTML=`
+  <div class="filter-bar">
+    <div class="search-box"><span class="search-icon">🔍</span><input class="form-input" id="msq" placeholder="Search menu…" oninput="filterMenu()"></div>
+    <select class="form-select filter-select" id="mcat" onchange="filterMenu()"><option value="">All Categories</option>${cats.map(c=>`<option value="${c}">${c}</option>`).join('')}</select>
+    ${canEdit?`<button class="btn btn-primary" onclick="openMenuModal()">+ Add Item</button>`:''}
+  </div>
+  <div class="card"><div class="card-header"><span class="card-title">🍽️ Menu Items (${items.length})</span></div>
+  <div class="table-wrap" id="menu-tbl">${renderMenuTable(items)}</div></div>`;
+}
+function renderMenuTable(items){
+  if(!items.length) return`<div class="empty-state"><div class="empty-icon">🍽️</div><div class="empty-title">No items</div></div>`;
+  const canEdit=['admin','shop_manager'].includes(Auth.current().role);
+  return`<table><thead><tr><th>Name</th><th>Category</th><th>Price</th><th>Description</th><th>Available</th>${canEdit?'<th>Actions</th>':''}</tr></thead><tbody>
+  ${items.map(m=>`<tr>
+    <td style="font-weight:600">${m.name}</td>
+    <td>${badge(m.category,'info')}</td>
+    <td class="td-mono">${fmt.currency(m.price)}</td>
+    <td style="color:var(--text-muted);font-size:12px">${m.description}</td>
+    <td>${canEdit?`<label class="toggle"><input type="checkbox" ${m.available?'checked':''} onchange="toggleMenuAvail('${m._id}',this.checked)"><span class="toggle-slider"></span></label>`:badge(m.available?'Yes':'No',m.available?'active':'cancelled')}</td>
+    ${canEdit?`<td><div class="flex-gap"><button class="btn btn-sm btn-ghost btn-icon" onclick="openMenuModal('${m._id}')">✎</button><button class="btn btn-sm btn-error btn-icon" onclick="deleteMenuItem('${m._id}')">🗑</button></div></td>`:''}
+  </tr>`).join('')}
+  </tbody></table>`;
+}
+function filterMenu(){
+  const q=document.getElementById('msq').value.toLowerCase();const c=document.getElementById('mcat').value;
+  let items=DB.menu();
+  if(q) items=items.filter(m=>m.name.toLowerCase().includes(q)||m.category.toLowerCase().includes(q));
+  if(c) items=items.filter(m=>m.category===c);
+  document.getElementById('menu-tbl').innerHTML=renderMenuTable(items);
+}
+function toggleMenuAvail(id,val){const menu=DB.menu();const m=menu.find(m=>m._id===id);if(m){m.available=val;DB.saveMenu(menu);}toast((val?'Enabled':'Disabled')+' item','success');}
+function openMenuModal(id=null){
+  const item=id?DB.menu().find(m=>m._id===id):{};
+  openModal(`<div class="modal-header"><span class="modal-title">${id?'Edit':'Add'} Menu Item</span><span class="modal-close" onclick="closeModal()">✕</span></div>
+  <div class="modal-body">
+    <div class="grid-2">
+      <div class="form-group"><label class="form-label">Name</label><input class="form-input" id="mi-n" value="${item.name||''}" placeholder="Item name"></div>
+      <div class="form-group"><label class="form-label">Category</label><input class="form-input" id="mi-c" value="${item.category||''}" placeholder="Pizza, Mains…"></div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group"><label class="form-label">Price (₹)</label><input class="form-input" type="number" id="mi-p" value="${item.price||''}" placeholder="299"></div>
+      <div class="form-group"><label class="form-label">Availability</label><select class="form-select" id="mi-a"><option value="true" ${item.available!==false?'selected':''}>Available</option><option value="false" ${item.available===false?'selected':''}>Unavailable</option></select></div>
+    </div>
+    <div class="form-group"><label class="form-label">Description</label><textarea class="form-textarea" id="mi-d">${item.description||''}</textarea></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveMenuItem('${id||''}')">💾 Save</button></div>`);
+}
+function saveMenuItem(id){
+  const name=document.getElementById('mi-n').value.trim();const category=document.getElementById('mi-c').value.trim();
+  const price=parseFloat(document.getElementById('mi-p').value);const description=document.getElementById('mi-d').value.trim();
+  const available=document.getElementById('mi-a').value==='true';
+  if(!name||!category||isNaN(price)){toast('Fill required fields','warn');return}
+  const menu=DB.menu();
+  if(id){const m=menu.find(m=>m._id===id);if(m)Object.assign(m,{name,category,price,description,available});}
+  else menu.push({_id:DB.newId(),name,category,price,description,available});
+  DB.saveMenu(menu);closeModal();toast('Saved','success');renderMenu();
+}
+function deleteMenuItem(id){if(!confirm('Delete?'))return;DB.saveMenu(DB.menu().filter(m=>m._id!==id));toast('Deleted','success');renderMenu();}
+
+// ══════════════════════════════════════════════
+//  TABLES
+// ══════════════════════════════════════════════
+function renderTables(){
+  const tables=DB.tables();const user=Auth.current();const canEdit=['admin','shop_manager','staff'].includes(user.role);
+  document.getElementById('page-body').innerHTML=`
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+    <div class="flex-gap">
+      <span style="display:flex;align-items:center;gap:6px;font-size:12px"><span style="width:9px;height:9px;border-radius:50%;background:var(--success);display:inline-block"></span>Available (${tables.filter(t=>t.status==='available').length})</span>
+      <span style="display:flex;align-items:center;gap:6px;font-size:12px"><span style="width:9px;height:9px;border-radius:50%;background:var(--error);display:inline-block"></span>Occupied (${tables.filter(t=>t.status==='occupied').length})</span>
+    </div>
+    ${user.role==='admin'?`<button class="btn btn-primary" onclick="openTableModal()">+ Add Table</button>`:''}
+  </div>
+  <div class="tables-grid mb-24">${tables.map(t=>`<div class="t-card ${t.status}" onclick="${canEdit?`openTableDetail('${t._id}')`:''}" style="${!canEdit?'cursor:default':''}"><div class="t-no">T${t.table_no}</div><div class="t-seats">👥 ${t.seat_capacity}</div><div class="t-dot"></div><div style="font-size:9px;margin-top:3px;font-family:var(--font-mono);color:${t.status==='available'?'var(--success)':'var(--error)'}">${t.status.toUpperCase()}</div></div>`).join('')}</div>
+  <div class="card"><div class="card-header"><span class="card-title">Table Overview</span></div>
+  <div class="table-wrap"><table><thead><tr><th>Table</th><th>Seats</th><th>Status</th><th>Active Order</th>${user.role==='admin'?'<th>Actions</th>':''}</tr></thead><tbody>
+  ${tables.map(t=>{const activeOrder=DB.orders().find(o=>o.table_no===t.table_no&&['pending','sent_to_kitchen','preparing','ready'].includes(o.status));return`<tr>
+    <td class="td-mono">T-${t.table_no}</td><td>${t.seat_capacity}</td><td>${badge(t.status,t.status)}</td>
+    <td>${activeOrder?`<span style="font-size:11px">#${activeOrder._id.slice(-4).toUpperCase()} · ${statusBadge(activeOrder.status)}</span>`:'—'}</td>
+    ${user.role==='admin'?`<td><div class="flex-gap"><button class="btn btn-sm btn-ghost" onclick="toggleTableStatus('${t._id}')">${t.status==='available'?'→ Occupied':'→ Available'}</button><button class="btn btn-sm btn-error btn-icon" onclick="deleteTable('${t._id}')">🗑</button></div></td>`:''}
+  </tr>`}).join('')}
+  </tbody></table></div></div>`;
+}
+function openTableDetail(id){
+  const t=DB.tables().find(t=>t._id===id);if(!t)return;
+  const orders=DB.orders().filter(o=>o.table_no===t.table_no&&['pending','sent_to_kitchen','preparing','ready'].includes(o.status));
+  openModal(`<div class="modal-header"><span class="modal-title">Table T-${t.table_no}</span><span class="modal-close" onclick="closeModal()">✕</span></div>
+  <div class="modal-body">
+    <div class="grid-2 mb-16"><div><div class="form-label">Table</div><div style="font-family:var(--font-mono);font-size:22px;font-weight:700">T-${t.table_no}</div></div><div><div class="form-label">Capacity</div><div>👥 ${t.seat_capacity} seats</div></div><div><div class="form-label">Status</div>${badge(t.status,t.status)}</div></div>
+    ${orders.length?orders.map(o=>`<div style="padding:12px;background:var(--surface2);border-radius:var(--radius-sm);margin-bottom:8px"><div style="display:flex;justify-content:space-between"><span style="font-weight:600">#${o._id.slice(-4).toUpperCase()}</span>${statusBadge(o.status)}</div><div style="font-size:12px;color:var(--text-muted);margin-top:4px">${o.items.map(i=>i.name+'×'+i.qty).join(', ')}</div></div>`).join(''):`<div class="info-box">No active orders</div>`}
+  </div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="toggleTableStatus('${id}');closeModal();renderTables()">Toggle Status</button><button class="btn btn-primary" onclick="closeModal()">Close</button></div>`);
+}
+function toggleTableStatus(id){const tables=DB.tables();const t=tables.find(t=>t._id===id);if(t){t.status=t.status==='available'?'occupied':'available';}DB.saveTables(tables);toast('Updated','success');renderTables();}
+function openTableModal(){openModal(`<div class="modal-header"><span class="modal-title">Add Table</span><span class="modal-close" onclick="closeModal()">✕</span></div><div class="modal-body"><div class="grid-2"><div class="form-group"><label class="form-label">Table No</label><input class="form-input" id="tn" type="number"></div><div class="form-group"><label class="form-label">Seats</label><input class="form-input" id="ts" type="number"></div></div></div><div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveTable()">Add</button></div>`);}
+function saveTable(){const no=parseInt(document.getElementById('tn').value);const seats=parseInt(document.getElementById('ts').value);if(!no||!seats){toast('Fill all fields','warn');return}const tables=DB.tables();if(tables.find(t=>t.table_no===no)){toast('Table exists','error');return}tables.push({_id:DB.newId(),table_no:no,seat_capacity:seats,status:'available'});DB.saveTables(tables);closeModal();toast('Table added','success');renderTables();}
+function deleteTable(id){if(!confirm('Delete?'))return;DB.saveTables(DB.tables().filter(t=>t._id!==id));toast('Deleted','success');renderTables();}
+
+// ══════════════════════════════════════════════
+//  BILLING
+// ══════════════════════════════════════════════
+function renderBilling(){
+  const bills=DB.bills();const orders=DB.orders();
+  const readyOrders=orders.filter(o=>o.status==='ready');
+  document.getElementById('page-body').innerHTML=`
+  <div class="stats-grid" style="grid-template-columns:repeat(4,1fr)">
+    <div class="stat-card amber"><div class="stat-icon">💰</div><div class="stat-value">${fmt.currency(bills.filter(b=>b.payment_status==='paid').reduce((s,b)=>s+b.total,0))}</div><div class="stat-label">Collected</div></div>
+    <div class="stat-card green"><div class="stat-icon">✅</div><div class="stat-value">${readyOrders.length}</div><div class="stat-label">Bills Ready to Pay</div></div>
+    <div class="stat-card coral"><div class="stat-icon">⏳</div><div class="stat-value">${bills.filter(b=>b.payment_status==='unpaid').length}</div><div class="stat-label">Unpaid Bills</div></div>
+    <div class="stat-card blue"><div class="stat-icon">📝</div><div class="stat-value">${bills.filter(b=>b.payment_status==='paid').length}</div><div class="stat-label">Paid Bills</div></div>
+  </div>
+  ${readyOrders.length>0?`<div class="success-box">🎉 <strong>${readyOrders.length} order(s) are READY to serve</strong> — process payment to complete them.</div>`:''}
+  <div class="filter-bar">
+    <select class="form-select filter-select" id="bsf" onchange="filterBills()"><option value="">All Bills</option><option value="unpaid">Unpaid</option><option value="paid">Paid</option></select>
+  </div>
+  <div class="card"><div class="card-header"><span class="card-title">💳 Bill Register</span></div>
+  <div class="table-wrap" id="bills-tbl">${renderBillTable(bills)}</div></div>`;
+}
+function renderBillTable(bills){
+  if(!bills.length) return`<div class="empty-state"><div class="empty-icon">💳</div><div class="empty-title">No bills</div></div>`;
+  const orders=DB.orders();
+  const sorted=[...bills].sort((a,b)=>b.created_at-a.created_at);
+  return`<table><thead><tr><th>Bill</th><th>Order</th><th>Table</th><th>Sub</th><th>GST</th><th>Total</th><th>Order Status</th><th>Payment</th><th>Method</th><th>Actions</th></tr></thead><tbody>
+  ${sorted.map(b=>{const o=orders.find(o=>o._id===b.order_id);return`<tr>
+    <td class="td-mono">#${b._id.slice(-5).toUpperCase()}</td>
+    <td class="td-mono">#${b.order_id.slice(-4).toUpperCase()}</td>
+    <td class="td-mono">T-${b.table_no}</td>
+    <td class="td-mono">${fmt.currency(b.subtotal)}</td>
+    <td class="td-mono">${fmt.currency(b.tax)}</td>
+    <td class="td-mono" style="color:var(--accent);font-weight:700">${fmt.currency(b.total)}</td>
+    <td>${o?statusBadge(o.status):'—'}</td>
+    <td>${badge(b.payment_status,b.payment_status)}</td>
+    <td style="font-size:12px">${b.payment_method||'—'}</td>
+    <td><div class="flex-gap">
+      <button class="btn btn-sm btn-ghost btn-icon" onclick="viewBill('${b._id}')" title="Receipt">🧾</button>
+      ${b.payment_status==='unpaid'?`<button class="btn btn-sm btn-success" onclick="processPayment('${b._id}')">💳 Pay</button>`:''}
+    </div></td>
+  </tr>`}).join('')}
+  </tbody></table>`;
+}
+function filterBills(){const s=document.getElementById('bsf').value;let b=DB.bills();if(s)b=b.filter(x=>x.payment_status===s);document.getElementById('bills-tbl').innerHTML=renderBillTable(b);}
+function processPayment(id){
+  if(!confirm('Are you sure you want to process this payment?'))return;
+  const bill=DB.bills().find(b=>b._id===id);if(!bill)return;
+  const order=DB.orders().find(o=>o._id===bill.order_id);
+  openModal(`<div class="modal-header"><span class="modal-title">Process Payment</span><span class="modal-close" onclick="closeModal()">✕</span></div>
+  <div class="modal-body">
+    ${order&&order.status!=='ready'?`<div class="warn-box">Order is currently <strong>${order.status}</strong>. Bill can be paid once food is ready.</div>`:''}
+    <div class="bill-receipt mb-16">
+      <div class="bill-receipt-title">RestOS</div>
+      <div class="bill-meta">Table T-${bill.table_no} · #${bill.order_id.slice(-4).toUpperCase()}<br>${order?order.items.map(i=>i.name+'×'+i.qty).join(', '):''}</div>
+      <div class="bill-total-section">
+        <div class="bill-row"><span>Subtotal</span><span class="mono">${fmt.currency(bill.subtotal)}</span></div>
+        <div class="bill-row"><span>GST 18%</span><span class="mono">${fmt.currency(bill.tax)}</span></div>
+        <div class="bill-row grand"><span>TOTAL</span><span>${fmt.currency(bill.total)}</span></div>
+      </div>
+    </div>
+    <div class="form-group"><label class="form-label">Payment Method</label>
+      <select class="form-select" id="pay-m"><option value="Cash">💵 Cash</option><option value="Card">💳 Card</option><option value="UPI">📱 UPI</option><option value="Online">🌐 Online</option></select>
+    </div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="confirmPayment('${id}')">✓ Confirm Payment</button></div>`);
+}
+function confirmPayment(id){
+  if(!confirm('Confirm payment processing? This action cannot be undone.'))return;
+  const method=document.getElementById('pay-m').value;
+  const bills=DB.bills();const bill=bills.find(b=>b._id===id);
+  if(bill){bill.payment_status='paid';bill.payment_method=method;}
+  DB.saveBills(bills);
+  const orders=DB.orders();const o=orders.find(o=>o._id===bill.order_id);
+  if(o){
+    o.status='completed';
+    const tables=DB.tables();const t=tables.find(t=>t.table_no===o.table_no);
+    const hasOther=orders.some(x=>x._id!==o._id&&x.table_no===o.table_no&&['pending','sent_to_kitchen','preparing','ready'].includes(x.status));
+    if(t&&!hasOther) t.status='available';
+    DB.saveTables(tables);DB.saveOrders(orders);
+  }
+  closeModal();toast(`₹${bill.total.toFixed(2)} received via ${method} ✓`,'success');renderBilling();
+}
+function viewBill(id){
+  const bill=DB.bills().find(b=>b._id===id);if(!bill)return;
+  const order=DB.orders().find(o=>o._id===bill.order_id);
+  openModal(`<div class="modal-header"><span class="modal-title">Receipt</span><span class="modal-close" onclick="closeModal()">✕</span></div>
+  <div class="modal-body">
+    <div class="bill-receipt">
+      <div style="text-align:center;font-size:32px;margin-bottom:8px">🍴</div>
+      <div class="bill-receipt-title">RestOS</div>
+      <div class="bill-meta">${fmt.datetime(bill.created_at)}<br>Table T-${bill.table_no} · Bill #${bill._id.slice(-6).toUpperCase()}${order?`<br>${order.customer_name}`:''}</div>
+      ${order?order.items.map(i=>`<div class="bill-item-row"><span>${i.name} ×${i.qty}</span><span class="mono">${fmt.currency(i.price*i.qty)}</span></div>`).join(''):''}
+      <div class="bill-total-section">
+        <div class="bill-row"><span>Subtotal</span><span class="mono">${fmt.currency(bill.subtotal)}</span></div>
+        <div class="bill-row"><span>GST 18%</span><span class="mono">${fmt.currency(bill.tax)}</span></div>
+        <div class="bill-row grand"><span>TOTAL</span><span>${fmt.currency(bill.total)}</span></div>
+      </div>
+      <div style="text-align:center;margin-top:12px;font-size:12px;color:${bill.payment_status==='paid'?'var(--success)':'var(--warn)'}">${bill.payment_status==='paid'?`✅ PAID via ${bill.payment_method}`:'⏳ PAYMENT PENDING'}</div>
+      <div style="text-align:center;font-size:10px;color:var(--text-dim);margin-top:6px">Thank you for dining with us!</div>
+    </div>
+  </div>
+  <div class="modal-footer">${bill.payment_status==='unpaid'?`<button class="btn btn-primary" onclick="closeModal();processPayment('${id}')">💳 Pay Now</button>`:''}<button class="btn btn-info" onclick="printBill('${id}')">🖨️ Print</button><button class="btn btn-success" onclick="downloadBill('${id}')">📥 Download</button><button class="btn btn-secondary" onclick="closeModal()">Close</button></div>`);
+}
+function printBill(id){
+  const bill=DB.bills().find(b=>b._id===id);if(!bill)return;
+  const order=DB.orders().find(o=>o._id===bill.order_id);
+  const printWindow = window.open('', '_blank');
+  printWindow.document.write(`
+    <html>
+      <head>
+        <title>Bill #${bill._id.slice(-6).toUpperCase()}</title>
+        <style>
+          body{font-family:Arial,sans-serif;margin:20px;max-width:400px;margin:0 auto;}
+          .header{text-align:center;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:20px;}
+          .logo{font-size:24px;margin-bottom:5px;} .title{font-size:18px;font-weight:bold;}
+          .meta{font-size:12px;color:#666;margin-bottom:15px;}
+          .item{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #eee;}
+          .total-section{margin-top:15px;padding-top:10px;border-top:2px solid #000;}
+          .total-row{display:flex;justify-content:space-between;font-weight:bold;}
+          .grand{font-size:16px;margin-top:5px;}
+          .footer{text-align:center;margin-top:20px;font-size:10px;color:#666;}
+          @media print{body{margin:0;}}
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <div class="logo">🍴</div>
+          <div class="title">RestOS</div>
+          <div class="meta">${fmt.datetime(bill.created_at)}<br>Table T-${bill.table_no} · Bill #${bill._id.slice(-6).toUpperCase()}${order?`<br>${order.customer_name}`:''}</div>
+        </div>
+        ${order?order.items.map(i=>`<div class="item"><span>${i.name} ×${i.qty}</span><span>${fmt.currency(i.price*i.qty)}</span></div>`).join(''):''}
+        <div class="total-section">
+          <div class="total-row"><span>Subtotal</span><span>${fmt.currency(bill.subtotal)}</span></div>
+          <div class="total-row"><span>GST 18%</span><span>${fmt.currency(bill.tax)}</span></div>
+          <div class="total-row grand"><span>TOTAL</span><span>${fmt.currency(bill.total)}</span></div>
+        </div>
+        <div style="text-align:center;margin-top:15px;font-weight:bold;color:${bill.payment_status==='paid'?'green':'orange'}">${bill.payment_status==='paid'?`PAID via ${bill.payment_method}`:'PAYMENT PENDING'}</div>
+        <div class="footer">Thank you for dining with us!</div>
+      </body>
+    </html>
+  `);
+  printWindow.document.close();
+  printWindow.print();
+}
+function downloadBill(id){
+  const bill=DB.bills().find(b=>b._id===id);if(!bill)return;
+  const order=DB.orders().find(o=>o._id===bill.order_id);
+  const billContent = `RestOS Receipt
+Bill #${bill._id.slice(-6).toUpperCase()}
+Date: ${fmt.datetime(bill.created_at)}
+Table: T-${bill.table_no}
+${order?`Customer: ${order.customer_name}\n`:''}
+${order?order.items.map(i=>`${i.name} ×${i.qty} - ${fmt.currency(i.price*i.qty)}`).join('\n'):''}
+
+Subtotal: ${fmt.currency(bill.subtotal)}
+GST 18%: ${fmt.currency(bill.tax)}
+TOTAL: ${fmt.currency(bill.total)}
+
+Status: ${bill.payment_status==='paid'?`PAID via ${bill.payment_method}`:'PAYMENT PENDING'}
+
+Thank you for dining with us!`;
+
+  const blob = new Blob([billContent], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `bill-${bill._id.slice(-6).toUpperCase()}.txt`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast('Bill downloaded','success');
+}
+
+// ══════════════════════════════════════════════
+//  USERS
+// ══════════════════════════════════════════════
+function renderUsers(){
+  if(Auth.current().role!=='admin'){document.getElementById('page-body').innerHTML='<div class="warn-box">Admin access required.</div>';return}
+  document.getElementById('page-body').innerHTML=`
+  <div class="filter-bar">
+    <div class="search-box"><span class="search-icon">🔍</span><input class="form-input" id="usq" placeholder="Search users…" oninput="filterUsers()"></div>
+    <select class="form-select filter-select" id="urf" onchange="filterUsers()"><option value="">All Roles</option><option value="admin">Admin</option><option value="shop_manager">Manager</option><option value="staff">Staff</option><option value="kitchen_staff">Kitchen</option></select>
+    <select class="form-select filter-select" id="usf" onchange="filterUsers()"><option value="">All Status</option><option value="approved">Approved</option><option value="pending">Pending</option></select>
+  </div>
+  <div class="card"><div class="card-header"><span class="card-title">👥 Users (${DB.users().length})</span></div>
+  <div class="table-wrap" id="users-tbl">${renderUsersTable(DB.users())}</div></div>`;
+}
+function renderUsersTable(users){
+  if(!users.length) return`<div class="empty-state"><div class="empty-icon">👥</div><div class="empty-title">No users</div></div>`;
+  return`<table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Verified</th><th>Approved</th><th>Joined</th><th>Actions</th></tr></thead><tbody>
+  ${[...users].sort((a,b)=>b.created_at-a.created_at).map(u=>`<tr>
+    <td style="font-weight:600">${u.name}</td><td class="td-mono">${u.email}</td><td class="td-mono">${u.phone}</td>
+    <td>${roleBadge(u.role)}</td>
+    <td>${u.manager_verified?badge('✓','approved'):badge('Pending','pending')}</td>
+    <td>${u.is_approved?badge('Active','active'):badge('Pending','pending')}</td>
+    <td class="td-mono" style="font-size:10px">${fmt.date(u.created_at)}</td>
+    <td><div class="flex-gap">
+      ${!u.is_approved?`<button class="btn btn-sm btn-success" onclick="approveUser('${u._id}')">Approve</button>`:''}
+      <button class="btn btn-sm btn-ghost" onclick="openRoleModal('${u._id}')">Role</button>
+      ${u._id!=='u_admin'?`<button class="btn btn-sm btn-error btn-icon" onclick="deleteUser('${u._id}')">🗑</button>`:''}
+    </div></td>
+  </tr>`).join('')}
+  </tbody></table>`;
+}
+function filterUsers(){
+  const q=document.getElementById('usq').value.toLowerCase();const r=document.getElementById('urf').value;const s=document.getElementById('usf').value;
+  let u=DB.users();
+  if(q) u=u.filter(x=>x.name.toLowerCase().includes(q)||x.email.toLowerCase().includes(q));
+  if(r) u=u.filter(x=>x.role===r);
+  if(s==='approved') u=u.filter(x=>x.is_approved);
+  if(s==='pending') u=u.filter(x=>!x.is_approved);
+  document.getElementById('users-tbl').innerHTML=renderUsersTable(u);
+}
+function approveUser(id){const u=DB.users();const x=u.find(u=>u._id===id);if(x){x.is_approved=true;x.manager_verified=true;}DB.saveUsers(u);toast('Approved','success');filterUsers();}
+function openRoleModal(id){
+  const u=DB.users().find(u=>u._id===id);if(!u)return;
+  openModal(`<div class="modal-header"><span class="modal-title">Change Role — ${u.name}</span><span class="modal-close" onclick="closeModal()">✕</span></div>
+  <div class="modal-body"><div class="form-group"><label class="form-label">Current Role</label>${roleBadge(u.role)}</div>
+  <div class="form-group"><label class="form-label">New Role</label><select class="form-select" id="nr"><option value="admin" ${u.role==='admin'?'selected':''}>Admin</option><option value="shop_manager" ${u.role==='shop_manager'?'selected':''}>Shop Manager</option><option value="staff" ${u.role==='staff'?'selected':''}>Staff</option><option value="kitchen_staff" ${u.role==='kitchen_staff'?'selected':''}>Kitchen Staff</option></select></div></div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveRole('${id}')">Save</button></div>`);
+}
+function saveRole(id){const r=document.getElementById('nr').value;const u=DB.users();const x=u.find(u=>u._id===id);if(x)x.role=r;DB.saveUsers(u);closeModal();toast('Role updated','success');filterUsers();}
+function deleteUser(id){if(!confirm('Delete?'))return;DB.saveUsers(DB.users().filter(u=>u._id!==id));toast('Deleted','success');renderUsers();}
+
+// ══════════════════════════════════════════════
+//  APPROVALS
+// ══════════════════════════════════════════════
+function renderApprovals(){
+  const cu=Auth.current();
+  const pv=DB.users().filter(u=>!u.manager_verified);
+  const pa=DB.users().filter(u=>u.manager_verified&&!u.is_approved);
+  document.getElementById('page-body').innerHTML=`
+  <div class="grid-2 mb-24">
+    <div class="card">
+      <div class="card-header"><span class="card-title">🔍 Pending Verification <span class="pending-count blink" style="margin-left:6px">${pv.length}</span></span></div>
+      <div>${pv.length===0?`<div class="empty-state"><div class="empty-icon">✅</div><div class="empty-title">All clear</div></div>`:pv.map(u=>apvCard(u,'verify',cu)).join('')}</div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">✅ Pending Approval <span class="pending-count" style="margin-left:6px">${pa.length}</span></span></div>
+      <div>${pa.length===0?`<div class="empty-state"><div class="empty-icon">✅</div><div class="empty-title">All clear</div></div>`:pa.map(u=>apvCard(u,'approve',cu)).join('')}</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><span class="card-title">All Users Status</span></div>
+    <div class="table-wrap"><table><thead><tr><th>Name</th><th>Role</th><th>Registered</th><th>Verified</th><th>Approved</th><th>Actions</th></tr></thead>
+    <tbody>${DB.users().map(u=>`<tr>
+      <td style="font-weight:600">${u.name}</td><td>${roleBadge(u.role)}</td><td class="td-mono" style="font-size:10px">${fmt.datetime(u.created_at)}</td>
+      <td>${u.manager_verified?badge('✓','approved'):badge('Pending','pending')}</td>
+      <td>${u.is_approved?badge('Active','active'):badge('Pending','pending')}</td>
+      <td><div class="flex-gap">
+        ${!u.manager_verified&&['admin','shop_manager'].includes(cu.role)?`<button class="btn btn-sm btn-info" onclick="verifyUser('${u._id}')">Verify</button>`:''}
+        ${u.manager_verified&&!u.is_approved&&cu.role==='admin'?`<button class="btn btn-sm btn-success" onclick="approveUser('${u._id}');renderApprovals()">Approve</button>`:''}
+        ${u.is_approved?badge('Active','active'):''}
+      </div></td>
+    </tr>`).join('')}</tbody></table></div>
+  </div>`;
+}
+function apvCard(u,type,cu){return`<div style="padding:14px 18px;border-bottom:1px solid var(--border)">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div>
+      <div style="font-weight:700">${u.name}</div>
+      <div style="font-size:11px;color:var(--text-muted);font-family:var(--font-mono)">${u.email} · ${roleBadge(u.role)}</div>
+      <div style="font-size:10px;color:var(--text-dim);margin-top:2px">${fmt.datetime(u.created_at)}</div>
+    </div>
+    <div class="flex-gap">
+      ${type==='verify'&&['admin','shop_manager'].includes(cu.role)?`<button class="btn btn-sm btn-info" onclick="verifyUser('${u._id}')">Verify</button>`:''}
+      ${type==='approve'&&cu.role==='admin'?`<button class="btn btn-sm btn-success" onclick="approveUser('${u._id}');renderApprovals()">Approve</button>`:''}
+      <button class="btn btn-sm btn-error btn-icon" onclick="rejectUser('${u._id}')">✕</button>
+    </div>
+  </div>
+</div>`;}
+function verifyUser(id){const u=DB.users();const x=u.find(u=>u._id===id);if(x)x.manager_verified=true;DB.saveUsers(u);toast('Verified','success');renderApprovals();}
+function rejectUser(id){if(!confirm('Reject & delete?'))return;DB.saveUsers(DB.users().filter(u=>u._id!==id));toast('Rejected','success');renderApprovals();}
+
+// ══════════════════════════════════════════════
+//  ANALYTICS
+// ══════════════════════════════════════════════
+function renderAnalytics(){
+  const bills=DB.bills().filter(b=>b.payment_status==='paid');const orders=DB.orders();
+  const now=Date.now();const today=new Date();today.setHours(0,0,0,0);
+  const month=new Date(today.getFullYear(),today.getMonth(),1).getTime();
+  const year=new Date(today.getFullYear(),0,1).getTime();
+  function rev(from){return bills.filter(b=>b.created_at>=from).reduce((s,b)=>s+b.total,0);}
+  function cnt(from){return orders.filter(o=>o.status==='completed'&&o.created_at>=from).length;}
+  const tr=rev(today.getTime()),tc=cnt(today.getTime());
+  const mr=rev(month),mc=cnt(month);
+  const yr=rev(year),yc=cnt(year);
+  const catMap={};orders.filter(o=>o.status==='completed').forEach(o=>o.items.forEach(i=>{catMap[i.name]=(catMap[i.name]||0)+i.qty;}));
+  const topItems=Object.entries(catMap).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  document.getElementById('page-body').innerHTML=`
+  <div class="stats-grid">
+    <div class="stat-card amber"><div class="stat-icon">📅</div><div class="stat-value">${fmt.currency(tr)}</div><div class="stat-label">Today Revenue</div><div class="stat-change">${tc} orders · AOV ${fmt.currency(tc?tr/tc:0)}</div></div>
+    <div class="stat-card coral"><div class="stat-icon">🗓️</div><div class="stat-value">${fmt.currency(mr)}</div><div class="stat-label">This Month</div><div class="stat-change">${mc} orders · AOV ${fmt.currency(mc?mr/mc:0)}</div></div>
+    <div class="stat-card green"><div class="stat-icon">📆</div><div class="stat-value">${fmt.currency(yr)}</div><div class="stat-label">This Year</div><div class="stat-change">${yc} orders · AOV ${fmt.currency(yc?yr/yc:0)}</div></div>
+    <div class="stat-card blue"><div class="stat-icon">📊</div><div class="stat-value">${fmt.currency(bills.length?bills.reduce((s,b)=>s+b.total,0)/bills.length:0)}</div><div class="stat-label">Overall AOV</div><div class="stat-change">${bills.length} paid bills</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px" class="mb-24">
+    <div class="card">
+      <div class="card-header"><span class="card-title">📈 Revenue Trend</span><div class="period-btns"><button class="period-btn active" onclick="switchAC('daily',this)">Daily</button><button class="period-btn" onclick="switchAC('monthly',this)">Monthly</button><button class="period-btn" onclick="switchAC('yearly',this)">Yearly</button></div></div>
+      <div class="card-body"><div class="chart-container"><canvas id="ac"></canvas></div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">🏆 Top Items</span></div>
+      <div class="card-body">
+        ${topItems.map(([n,q],i)=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><span>${['🥇','🥈','🥉','4️⃣','5️⃣'][i]} ${n}</span><span style="font-family:var(--font-mono);color:var(--accent)">${q}</span></div>`).join('')}
+        ${!topItems.length?`<div style="color:var(--text-muted);font-size:12px">No data yet</div>`:''}
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px"><span style="color:var(--text-muted)">Completion Rate</span><span style="font-family:var(--font-mono);color:var(--success)">${orders.length?((orders.filter(o=>o.status==='completed').length/orders.length)*100).toFixed(1):0}%</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--text-muted)">Cancellation Rate</span><span style="font-family:var(--font-mono);color:var(--error)">${orders.length?((orders.filter(o=>o.status==='cancelled').length/orders.length)*100).toFixed(1):0}%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><span class="card-title">💳 Payment Breakdown</span></div>
+    <div class="card-body"><div style="display:flex;gap:14px;flex-wrap:wrap">
+      ${['Cash','Card','UPI','Online'].map(m=>{const c=bills.filter(b=>b.payment_method===m).length;const pct=bills.length?((c/bills.length)*100).toFixed(1):0;return`<div style="flex:1;min-width:120px;padding:16px;background:var(--surface2);border-radius:var(--radius);text-align:center"><div style="font-size:26px;margin-bottom:6px">${{Cash:'💵',Card:'💳',UPI:'📱',Online:'🌐'}[m]}</div><div style="font-family:var(--font-mono);font-size:20px;font-weight:600;color:var(--accent)">${c}</div><div style="font-size:11px;color:var(--text-muted);margin-top:2px">${m} · ${pct}%</div></div>`;}).join('')}
+    </div></div>
+  </div>`;
+  setTimeout(()=>drawLineChart('daily'),80);
+}
+function switchAC(p,el){document.querySelectorAll('.period-btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');drawLineChart(p);}
+function drawLineChart(period){
+  const c=document.getElementById('ac');if(!c)return;
+  const ctx=c.getContext('2d');const bills=DB.bills().filter(b=>b.payment_status==='paid');
+  const now=Date.now();let labels=[],data=[];
+  if(period==='daily'){for(let i=13;i>=0;i--){const d=new Date(now-864e5*i);labels.push(d.getDate()+'/'+(d.getMonth()+1));const s=new Date(d);s.setHours(0,0,0,0);const e=new Date(d);e.setHours(23,59,59,999);data.push(bills.filter(b=>b.created_at>=s&&b.created_at<=e).reduce((s,b)=>s+b.total,0));}}
+  else if(period==='monthly'){for(let i=11;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);labels.push(d.toLocaleString('en-IN',{month:'short'}));const ms=d.getTime();const me=new Date(d.getFullYear(),d.getMonth()+1,0,23,59,59,999).getTime();data.push(bills.filter(b=>b.created_at>=ms&&b.created_at<=me).reduce((s,b)=>s+b.total,0));}}
+  else{for(let i=4;i>=0;i--){const y=new Date().getFullYear()-i;labels.push(String(y));const ys=new Date(y,0,1).getTime();const ye=new Date(y,11,31,23,59,59,999).getTime();data.push(bills.filter(b=>b.created_at>=ys&&b.created_at<=ye).reduce((s,b)=>s+b.total,0));}}
+  const maxV=Math.max(...data,1),w=c.parentElement.clientWidth,h=220;
+  c.width=w;c.height=h;ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle='rgba(30,42,56,0.8)';ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){const y=18+(h-38)*(1-i/4);ctx.beginPath();ctx.moveTo(48,y);ctx.lineTo(w-8,y);ctx.stroke();}
+  ctx.fillStyle='#607080';ctx.font='10px IBM Plex Mono';ctx.textAlign='right';
+  for(let i=0;i<=4;i++){const y=18+(h-38)*(1-i/4);ctx.fillText('₹'+(maxV*i/4/1000).toFixed(1)+'k',44,y+4);}
+  const gap=(w-68)/(labels.length-1||1);
+  const pts=data.map((v,i)=>({x:56+gap*i,y:18+(h-48)*(1-v/maxV)}));
+  const grad=ctx.createLinearGradient(0,0,0,h);grad.addColorStop(0,'rgba(240,165,0,0.3)');grad.addColorStop(1,'rgba(240,165,0,0)');
+  ctx.beginPath();ctx.moveTo(pts[0].x,h-28);pts.forEach(p=>ctx.lineTo(p.x,p.y));ctx.lineTo(pts[pts.length-1].x,h-28);ctx.closePath();ctx.fillStyle=grad;ctx.fill();
+  ctx.beginPath();pts.forEach((p,i)=>i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y));ctx.strokeStyle='var(--accent)';ctx.lineWidth=2;ctx.stroke();
+  pts.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fillStyle='var(--accent)';ctx.fill();});
+  ctx.fillStyle='#607080';ctx.font='10px IBM Plex Mono';ctx.textAlign='center';
+  labels.forEach((l,i)=>ctx.fillText(l,pts[i]?.x,h-12));
+}
+
+// ── BOOT ──────────────────────────────────────
+function toggleSidebar(){document.querySelector('.sidebar').classList.toggle('open');}
+function toggleTheme(){
+  const html = document.documentElement;
+  const toggle = document.getElementById('theme-toggle');
+  if (toggle.checked) {
+    html.setAttribute('data-theme', 'light');
+    localStorage.setItem('restos-theme', 'light');
+  } else {
+    html.removeAttribute('data-theme');
+    localStorage.setItem('restos-theme', 'dark');
+  }
+}
+function initTheme(){
+  const savedTheme = localStorage.getItem('restos-theme') || 'dark';
+  const toggle = document.getElementById('theme-toggle');
+  if (savedTheme === 'light') {
+    document.documentElement.setAttribute('data-theme', 'light');
+    if (toggle) toggle.checked = true;
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+    if (toggle) toggle.checked = false;
+  }
+}
+App.init();
+initTheme();
+</script>
+</body>
+</html>
